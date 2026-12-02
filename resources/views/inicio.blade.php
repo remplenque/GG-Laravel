@@ -74,9 +74,6 @@
 
     <x-aviso />
 
-    {{-- Invitación a instalar la app (solo si se puede y no se descartó). --}}
-    <x-instalar-app descartable class="mt-4" />
-
     {{-- Perfil sin completar: sin peso no hay calorías y sin días no hay
          calendario. Un llamado corto para completarlo. --}}
     @if ($perfilIncompleto)
@@ -254,4 +251,7 @@
             </a>
         </div>
     @endforelse
+    {{-- Invitación a instalar la app: flota sobre la barra inferior (solo si
+         se puede instalar y no se descartó). --}}
+    <x-instalar-app flotante />
 </x-app-layout>

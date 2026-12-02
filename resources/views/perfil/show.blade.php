@@ -191,9 +191,6 @@
         </div>
     @endif
 
-    {{-- ===================== App en el teléfono ===================== --}}
-    <x-instalar-app class="mt-7" />
-
     {{-- ===================== Datos personales ===================== --}}
     <x-titulo-seccion texto="Datos personales" accion="Editar" :href="route('perfil.editar')" class="aparecer mt-7" style="--i: 17" />
     <x-tarjeta class="aparecer mt-2 divide-y divide-borde !p-0" style="--i: 18">
@@ -222,6 +219,9 @@
             </div>
         </div>
     </x-tarjeta>
+
+    {{-- App en el teléfono: al final, para no mover nada al aparecer. --}}
+    <x-instalar-app class="mt-4" />
 
     <form method="POST" action="{{ route('logout') }}" class="aparecer mt-4" style="--i: 19">
         @csrf

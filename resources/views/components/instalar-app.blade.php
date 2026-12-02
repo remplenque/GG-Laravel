@@ -27,17 +27,17 @@
 
     {{-- iPhone / iPad: Safari no tiene botón de instalar, se hace a mano. --}}
     <ol x-show="ios && pasosIos" x-cloak x-transition.opacity class="mt-3 space-y-2 text-sm text-texto">
-        <li class="flex items-center gap-2">
-            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-tarjeta text-xs font-bold">1</span>
-            En Safari, toca <x-icono nombre="compartir" class="inline size-4 text-primario" /> <strong>Compartir</strong>.
+        <li class="flex items-start gap-2.5">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-tarjeta text-xs font-bold" aria-hidden="true">1</span>
+            <span class="pt-0.5">En Safari, toca <x-icono nombre="compartir" class="inline size-4 align-[-3px] text-primario" /> <strong>Compartir</strong>.</span>
         </li>
-        <li class="flex items-center gap-2">
-            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-tarjeta text-xs font-bold">2</span>
-            Elige <x-icono nombre="agregar" class="inline size-4 text-primario" /> <strong>Agregar a inicio</strong>.
+        <li class="flex items-start gap-2.5">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-tarjeta text-xs font-bold" aria-hidden="true">2</span>
+            <span class="pt-0.5">Elige <x-icono nombre="agregar" class="inline size-4 align-[-3px] text-primario" /> <strong>Agregar a inicio</strong>.</span>
         </li>
-        <li class="flex items-center gap-2">
-            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-tarjeta text-xs font-bold">3</span>
-            Toca <strong>Agregar</strong>: Go Gym queda junto a tus apps.
+        <li class="flex items-start gap-2.5">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-tarjeta text-xs font-bold" aria-hidden="true">3</span>
+            <span class="pt-0.5">Toca <strong>Agregar</strong>: Go Gym queda junto a tus apps.</span>
         </li>
     </ol>
 </div>

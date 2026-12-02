@@ -47,6 +47,20 @@ class PwaTest extends TestCase
         }
     }
 
+    public function test_cada_png_mide_lo_que_dice_el_manifest(): void
+    {
+        foreach ($this->manifest()['icons'] as $icono) {
+            if ($icono['type'] !== 'image/png') {
+                continue;
+            }
+
+            [$ancho, $alto] = getimagesize(public_path(ltrim($icono['src'], '/')));
+            $this->assertSame($icono['sizes'], "{$ancho}x{$alto}", "{$icono['src']} no mide {$icono['sizes']}.");
+        }
+
+        $this->assertSame([180, 180], array_slice(getimagesize(public_path('apple-touch-icon.png')), 0, 2));
+    }
+
     public function test_los_atajos_apuntan_a_rutas_que_existen(): void
     {
         foreach ($this->manifest()['shortcuts'] ?? [] as $atajo) {
@@ -67,6 +81,7 @@ class PwaTest extends TestCase
             ->assertOk()
             ->assertSee('<link rel="manifest"', false)
             ->assertSee('apple-touch-icon.png', false)
+            ->assertSee('logo.svg', false)
             ->assertSee('apple-mobile-web-app-capable', false);
     }
 }

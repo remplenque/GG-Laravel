@@ -16,7 +16,7 @@
 <aside class="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-borde/80 bg-fondo/70 px-4 py-6 backdrop-blur-xl lg:flex"
        style="view-transition-name: barra-lateral" aria-label="Navegación principal">
     <a href="{{ route('inicio') }}" class="flex items-center gap-3 px-2">
-        <span class="boton-primario grid size-10 place-items-center rounded-xl font-display text-base font-bold text-white">GG</span>
+        <x-logo alt="" class="size-10 rounded-xl" />
         <span>
             <span class="block font-display text-xl font-bold leading-none">GO <span class="text-primario">GYM</span></span>
             <span class="mt-1 block text-[9px] tracking-[0.3em] text-tenue">ENTRENA · PROGRESA</span>

@@ -31,6 +31,8 @@
 
     {{-- ===================== 1. Saludo y menú de cuenta ===================== --}}
     <header class="aparecer relative z-20 flex items-center gap-3" style="--i: 0">
+        {{-- En el teléfono no hay barra lateral: el logo va junto al saludo. --}}
+        <x-logo class="size-11 rounded-xl lg:hidden" />
         <div class="min-w-0 flex-1">
             <p class="text-xs text-tenue">{{ Formato::fechaLarga($hoy) }} · {{ $saludo }}</p>
             <h1 class="truncate font-display text-2xl font-bold lg:text-3xl">

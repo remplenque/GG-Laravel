@@ -64,7 +64,7 @@
             {{-- ===================== Formulario ===================== --}}
             <main class="flex flex-col justify-center px-6 py-10 sm:mx-auto sm:w-full sm:max-w-md lg:max-w-none lg:px-0">
                 <a href="{{ route('login') }}" class="aparecer flex items-center gap-3" style="--i: 0">
-                    <span class="boton-primario grid size-14 place-items-center rounded-2xl font-display text-xl font-bold text-white">GG</span>
+                    <x-logo alt="" class="size-14 rounded-2xl" />
                     <span>
                         <span class="block font-display text-3xl font-bold leading-none">GO <span class="text-primario">GYM</span></span>
                         <span class="mt-1.5 block text-[10px] tracking-[0.35em] text-tenue">ENTRENA · REGISTRA · PROGRESA</span>

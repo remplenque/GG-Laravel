@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Wger;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -39,3 +40,22 @@ Artisan::command('gogym:esquema', function () {
 
     $this->info("Schema {$esquema} listo.");
 })->purpose('Crea el schema de Postgres de Go Gym (DB_SCHEMA) si no existe');
+
+/*
+ * Arma database/data/wger.json: el índice de los ejercicios de wger que se
+ * usa para buscar al editar una rutina (App\Support\Wger::buscar). La API de
+ * wger no busca por nombre, así que se baja todo una vez y se guarda en el
+ * repositorio. Correrlo de vez en cuando trae los ejercicios nuevos de wger.
+ */
+Artisan::command('gogym:wger-indice', function (Wger $wger) {
+    $this->info('Bajando los ejercicios de wger (tarda cerca de un minuto)…');
+
+    $indice = $wger->construirIndice();
+
+    // Un ejercicio por línea: el archivo pesa poco y los cambios se leen bien en git.
+    $lineas = array_map(fn (array $e) => json_encode($e, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $indice);
+    file_put_contents(config('gogym.wger.indice'), "[\n".implode(",\n", $lineas)."\n]\n");
+
+    $espanol = count(array_filter($indice, fn (array $e) => $e['en_espanol']));
+    $this->info(count($indice)." ejercicios guardados ({$espanol} en español).");
+})->purpose('Actualiza el índice local de ejercicios de wger');

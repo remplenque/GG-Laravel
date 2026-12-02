@@ -7,7 +7,9 @@ use App\Models\EntrenamientoSerie;
 use App\Support\Wger;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -26,13 +28,14 @@ class EjercicioController extends Controller
     public function index(Request $request): View
     {
         // Empieza una consulta sobre la tabla `ejercicios` (aún no va a la base de datos).
-        $ejercicios = Ejercicio::query()
-            // Si viene ?q=, busca ese texto en cualquier parte del nombre:
-            // "press" encuentra "Press de banca" y "Press militar".
-            // when() aplica la condición SOLO si el valor viene con algo.
-            // Busca en nombre_orden (sin tildes ni mayúsculas) y normaliza también
-            // lo escrito, así "biceps", "Bíceps" y "BICEPS" encuentran lo mismo.
-            ->when($request->query('q'), fn ($consulta, $texto) => $consulta->where('nombre_orden', 'like', '%'.Ejercicio::normalizar($texto).'%'))
+        // catalogo() deja fuera los ejercicios copiados de wger (Ejercicio::catalogo).
+        $ejercicios = Ejercicio::catalogo()
+            // Si viene ?q=, busca ese texto en el nombre: "press" encuentra
+            // "Press de banca" y "Press militar", y "press banca" también
+            // encuentra "Press de banca" (cada palabra, en cualquier orden).
+            // Busca en nombre_orden (sin tildes ni mayúsculas), así "biceps",
+            // "Bíceps" y "BICEPS" encuentran lo mismo (Ejercicio::buscar).
+            ->buscar($request->query('q'))
             // Si viene ?grupo=, deja solo los de ese grupo muscular (Pecho, Espalda…).
             // Osea que si el usuario hace click en un chip de filtro, se queda solo con ese grupo.
             ->when($request->query('grupo'), fn ($consulta, $grupo) => $consulta->where('grupo', $grupo))
@@ -53,7 +56,7 @@ class EjercicioController extends Controller
             // Los grupos que existen en el catálogo, sin repetir (distinct),
             // para dibujar los chips del filtro.
             // pluck sirve para traer solo la columna 'grupo' de cada fila, en vez de todo el registro.
-            'grupos' => Ejercicio::query()->distinct()->orderBy('grupo')->pluck('grupo'),
+            'grupos' => Ejercicio::catalogo()->distinct()->orderBy('grupo')->pluck('grupo'),
             // Lo que escribió el usuario, para dejarlo en el buscador.
             'q' => $request->query('q'),
             // El grupo elegido, para marcar su chip como activo.
@@ -89,6 +92,66 @@ class EjercicioController extends Controller
             'categorias' => $ejercicios->pluck('categoria')->filter()->unique()->sort()->values(),
             'categoria' => $categoria,
             'error' => $error,
+            // Para "Agregar a una rutina" en cada ejercicio: solo id y nombre.
+            'rutinas' => $request->user()->rutinas()->get(['id', 'nombre']),
+        ]);
+    }
+
+    /**
+     * GET /ejercicios/buscar (ejercicios.buscar): el buscador del editor de
+     * rutinas. Responde JSON (lo lee resources/js/modulos/editor-rutina.js):
+     *
+     *   ?fuente=catalogo (o sin fuente): la biblioteca RepDB, de la base de datos.
+     *   ?fuente=wger: el índice local de wger (App\Support\Wger::buscar).
+     *   ?q=press banca  cada palabra tiene que estar en el nombre.
+     *   ?grupo=Pecho    el grupo muscular (o la categoría, en wger).
+     *
+     * Cada resultado trae "clave": el id que tendrá en la tabla `ejercicios`
+     * ("barbell-bench-press" o "wger-73"), para que el editor sepa cuáles
+     * ya están en la rutina.
+     */
+    public function buscar(Request $request, Wger $wger): JsonResponse
+    {
+        $datos = $request->validate([
+            'q' => ['nullable', 'string', 'max:60'],
+            'grupo' => ['nullable', 'string', 'max:40'],
+            'fuente' => ['nullable', Rule::in(['catalogo', 'wger'])],
+        ]);
+        $limite = 40;
+
+        if (($datos['fuente'] ?? 'catalogo') === 'wger') {
+            $resultados = $wger->buscar($datos['q'] ?? '', $datos['grupo'] ?? null, $limite + 1)
+                ->map(fn (array $e) => [
+                    'clave' => Ejercicio::PREFIJO_WGER.$e['id'],
+                    'ejercicio_id' => null,
+                    'wger_id' => $e['id'],
+                    'nombre' => $e['nombre'],
+                    'detalle' => collect([$e['categoria'], $e['equipo']])->filter()->join(' · '),
+                    'imagen' => $e['imagen'],
+                    'ingles' => ! $e['en_espanol'],
+                ]);
+        } else {
+            $resultados = Ejercicio::catalogo()
+                ->buscar($datos['q'] ?? null)
+                ->when($datos['grupo'] ?? null, fn ($consulta, $grupo) => $consulta->where('grupo', $grupo))
+                ->orderBy('nombre_orden')
+                ->limit($limite + 1)
+                ->get(['id', 'nombre', 'grupo', 'equipo', 'imagen'])
+                ->map(fn (Ejercicio $e) => [
+                    'clave' => $e->id,
+                    'ejercicio_id' => $e->id,
+                    'wger_id' => null,
+                    'nombre' => $e->nombre,
+                    'detalle' => collect([$e->grupo, $e->equipo])->filter()->join(' · '),
+                    'imagen' => $e->url_imagen,
+                    'ingles' => false,
+                ]);
+        }
+
+        // Se pide uno de más solo para saber si hay más de los que se muestran.
+        return response()->json([
+            'resultados' => $resultados->take($limite)->values(),
+            'hay_mas' => $resultados->count() > $limite,
         ]);
     }
 

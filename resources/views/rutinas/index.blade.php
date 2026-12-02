@@ -3,7 +3,7 @@
 
       - Encabezado con cuántas rutinas hay.
       - Tarjeta violeta para armar una rutina con el Coach IA (vista 03).
-      - Acceso a la biblioteca de ejercicios.
+      - Crear una rutina a mano (editor vacío) y la biblioteca de ejercicios.
       - Las rutinas, en el orden en que rotan. La que toca va destacada en azul
         y cada una lleva su número en la rotación.
 
@@ -51,13 +51,18 @@
         </x-tarjeta>
     @endif
 
-    {{-- ===================== 3. Biblioteca de ejercicios ===================== --}}
+    {{-- ===================== 3. Crear a mano y biblioteca ===================== --}}
     {{-- <x-tarjeta> con :href se vuelve un enlace completo. --}}
-    <x-tarjeta :href="route('ejercicios.index')" class="aparecer mt-2 flex items-center gap-3 px-3.5 py-3" style="--i: 2">
-        <x-icono nombre="libro" class="text-primario" />
-        <span class="flex-1 text-sm font-semibold">Biblioteca de ejercicios</span>
-        <x-icono nombre="flecha-der" class="size-4 text-tenue" />
-    </x-tarjeta>
+    <div class="aparecer mt-2 grid grid-cols-2 gap-2" style="--i: 2">
+        <x-tarjeta :href="route('rutinas.nueva')" class="flex items-center gap-2.5 px-3.5 py-3">
+            <x-icono nombre="mas" class="shrink-0 text-primario" />
+            <span class="min-w-0 flex-1 text-sm font-semibold leading-tight">Crear rutina</span>
+        </x-tarjeta>
+        <x-tarjeta :href="route('ejercicios.index')" class="flex items-center gap-2.5 px-3.5 py-3">
+            <x-icono nombre="libro" class="shrink-0 text-primario" />
+            <span class="min-w-0 flex-1 text-sm font-semibold leading-tight">Biblioteca</span>
+        </x-tarjeta>
+    </div>
 
     {{-- ===================== 4. Mis rutinas ===================== --}}
     @if ($rutinas->isNotEmpty())
@@ -129,6 +134,9 @@
             <p class="mt-1.5 text-sm text-tenue">El Coach IA te arma una según tu objetivo, tu nivel y el tiempo que tienes.</p>
             <a href="{{ route('rutinas.generar') }}" class="boton-primario boton-ia mt-5 inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
                 <x-icono nombre="chispas" class="size-4" /> Arma tu rutina con IA
+            </a>
+            <a href="{{ route('rutinas.nueva') }}" class="mt-3 text-sm font-semibold text-primario hover:underline">
+                o créala tú, ejercicio por ejercicio
             </a>
         </div>
     @endforelse

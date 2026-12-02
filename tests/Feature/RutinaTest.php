@@ -65,24 +65,26 @@ class RutinaTest extends TestCase
             ->assertSee($rutina->ejercicios->first()->ejercicio->nombre);
     }
 
-    public function test_actualizar_cambia_numeros_y_quita_ejercicios(): void
+    public function test_actualizar_cambia_numeros_y_quita_los_que_no_vienen(): void
     {
         $this->seed(DemoSeeder::class);
         $rutina = Rutina::where('nombre', 'Push A')->with('ejercicios')->firstOrFail();
         [$primero, $segundo] = $rutina->ejercicios;
 
+        // La lista enviada es la rutina completa: el segundo no viene, se quita.
         $this->actingAs($rutina->user)
             ->put(route('rutinas.actualizar', $rutina), [
                 'nombre' => 'Empuje',
                 'ejercicios' => [
-                    $primero->id => ['series' => 5, 'repeticiones' => 5, 'descanso_seg' => 180],
-                    $segundo->id => ['series' => 3, 'repeticiones' => 10, 'descanso_seg' => 90, 'quitar' => '1'],
+                    ['id' => $primero->id, 'series' => 5, 'repeticiones' => 5, 'descanso_seg' => 180, 'carga' => '80 kg', 'nota' => 'Pausa abajo'],
+                    ...$rutina->ejercicios->slice(2)->map(fn ($e) => ['id' => $e->id, 'series' => $e->series, 'repeticiones' => $e->repeticiones, 'descanso_seg' => $e->descanso_seg])->values(),
                 ],
             ])
             ->assertRedirect(route('rutinas.show', $rutina));
 
+        $primero->refresh();
         $this->assertSame('Empuje', $rutina->fresh()->nombre);
-        $this->assertSame([5, 5, 180], [$primero->fresh()->series, $primero->fresh()->repeticiones, $primero->fresh()->descanso_seg]);
+        $this->assertSame([5, 5, 180, '80 kg', 'Pausa abajo'], [$primero->series, $primero->repeticiones, $primero->descanso_seg, $primero->carga, $primero->nota]);
         $this->assertModelMissing($segundo);
     }
 
@@ -94,9 +96,9 @@ class RutinaTest extends TestCase
         $this->actingAs($rutina->user)
             ->put(route('rutinas.actualizar', $rutina), [
                 'nombre' => '',
-                'ejercicios' => [$rutina->ejercicios[0]->id => ['series' => 0, 'repeticiones' => 8, 'descanso_seg' => 90]],
+                'ejercicios' => [['id' => $rutina->ejercicios[0]->id, 'series' => 0, 'repeticiones' => 8, 'descanso_seg' => 90]],
             ])
-            ->assertSessionHasErrors(['nombre', 'ejercicios.'.$rutina->ejercicios[0]->id.'.series']);
+            ->assertSessionHasErrors(['nombre', 'ejercicios.0.series']);
     }
 
     public function test_no_se_puede_editar_ni_borrar_la_rutina_de_otra_cuenta(): void

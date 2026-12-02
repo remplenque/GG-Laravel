@@ -118,9 +118,22 @@
                         :href="route('ejercicios.show', $ejercicio)" />
                 </li>
             @empty
-                <li class="py-8 text-center text-sm text-tenue">Esta rutina aún no tiene ejercicios.</li>
+                <li class="flex flex-col items-center rounded-2xl border border-dashed border-borde px-6 py-8 text-center">
+                    <span class="grid size-12 place-items-center rounded-2xl bg-primario/12 text-primario">
+                        <x-icono nombre="pesa" />
+                    </span>
+                    <p class="mt-3 font-semibold">Esta rutina aún no tiene ejercicios</p>
+                    <p class="mt-1 text-sm text-tenue">Agrégalos desde la biblioteca o desde wger.</p>
+                </li>
             @endforelse
         </ol>
+
+        {{-- Agregar ejercicios: abre el editor con el buscador desplegado
+             (?agregar=1, ver RutinaController@editar). --}}
+        <a href="{{ route('rutinas.editar', ['rutina' => $rutina, 'agregar' => 1]) }}"
+           class="aparecer presionable mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-primario/60 bg-primario/[0.06] text-sm font-semibold text-primario transition hover:bg-primario/10" style="--i: 3">
+            <x-icono nombre="mas" class="size-4" /> Agregar ejercicio
+        </a>
 
         {{-- ===================== 5. Pregúntale al coach ===================== --}}
         {{-- Tarjeta violeta (lo de la IA va en violeta), en el mismo lugar que

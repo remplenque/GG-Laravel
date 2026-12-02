@@ -50,6 +50,24 @@ class Rutina extends Model
         return $disponibles->first();
     }
 
+    /**
+     * Cuánto dura la rutina, aproximado y redondeado a 5 min: por cada serie,
+     * el trabajo (4 s por repetición, o 45 s si va por tiempo) más el
+     * descanso; 1,5 min por ejercicio para preparar la máquina o el peso y 5 min de
+     * calentamiento. 0 si no tiene ejercicios.
+     */
+    public function estimarMinutos(): int
+    {
+        if ($this->ejercicios->isEmpty()) {
+            return 0;
+        }
+
+        $segundos = 5 * 60 + $this->ejercicios->sum(fn (RutinaEjercicio $e) => 90
+            + $e->series * (($e->repeticiones > 0 ? $e->repeticiones * 4 : 45) + $e->descanso_seg));
+
+        return (int) (ceil($segundos / 60 / 5) * 5);
+    }
+
     /** Grupos musculares sin repetir, en el orden de los ejercicios. */
     protected function grupos(): Attribute
     {

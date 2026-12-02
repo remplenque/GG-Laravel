@@ -5,13 +5,16 @@
       1. Encabezado y nota de dónde salen los datos.
       2. Chips por categoría (?categoria=Pecho).
       3. La lista: imagen, nombre, categoría, músculos y equipo. Al tocar una
-         tarjeta se despliega la descripción (<details>, sin JavaScript).
+         tarjeta se despliega la descripción (<details>, sin JavaScript) y
+         "Agregar a una rutina".
       4. Aviso si wger no respondió.
 
-    $ejercicios, $categorias, $categoria y $error los manda EjercicioController@wger.
+    $ejercicios, $categorias, $categoria, $error y $rutinas los manda EjercicioController@wger.
     Cada ejercicio es un arreglo armado por App\Support\Wger.
 --}}
 <x-app-layout titulo="Explorar en wger">
+    {{-- "No encontramos ese ejercicio en wger…" (RutinaController@agregarWger). --}}
+    <x-aviso />
 
     {{-- ===================== 1. Encabezado ===================== --}}
     <x-encabezado titulo="Explorar en wger" etiqueta="Biblioteca de ejercicios"
@@ -96,6 +99,27 @@
                             @endif
                             {{-- whitespace-pre-line respeta los saltos de línea del texto. --}}
                             <p class="whitespace-pre-line leading-relaxed text-tenue">{{ $ejercicio['descripcion'] ?: 'Sin descripción.' }}</p>
+
+                            {{-- Agregar a una rutina: lo copia a la app y lo suma
+                                 al final (RutinaController@agregarWger). --}}
+                            @if ($rutinas->isNotEmpty())
+                                <form method="POST" action="{{ route('ejercicios.wger.agregar', $ejercicio['id']) }}" class="mt-3 flex gap-2">
+                                    @csrf
+                                    <select name="rutina_id" aria-label="Rutina para {{ $ejercicio['nombre'] }}"
+                                            class="min-w-0 flex-1 rounded-xl border-borde bg-fondo text-sm text-texto focus:border-primario focus:ring-primario">
+                                        @foreach ($rutinas as $rutina)
+                                            <option value="{{ $rutina->id }}">{{ $rutina->nombre }}</option>
+                                        @endforeach
+                                    </select>
+                                    <button type="submit" class="boton-primario shrink-0 rounded-xl px-4 text-sm font-semibold text-white">
+                                        Agregar
+                                    </button>
+                                </form>
+                            @endif
+                            <a href="{{ route('rutinas.nueva', ['wger' => $ejercicio['id']]) }}"
+                               class="mt-2 inline-block text-xs font-semibold text-primario hover:underline">
+                                {{ $rutinas->isNotEmpty() ? 'o crea una rutina nueva con este ejercicio' : 'Crear una rutina con este ejercicio' }}
+                            </a>
                         </div>
                     </details>
                 </li>

@@ -73,7 +73,8 @@ class PropuestaRutina
         // Para bajar de peso también sirven los de cardio.
         $categorias = $preferencias['objetivo'] === 'Bajar de peso' ? ['Fuerza', 'Cardio'] : ['Fuerza'];
 
-        $ejercicios = Ejercicio::query()
+        // catalogo(): la IA elige solo entre los de RepDB, no los copiados de wger.
+        $ejercicios = Ejercicio::catalogo()
             ->whereIn('nivel', $niveles)
             ->whereIn('categoria', $categorias)
             // Filtro por equipo: los O van entre paréntesis (un where() con

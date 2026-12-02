@@ -98,6 +98,13 @@
         @else
             <p class="mt-2 text-sm text-tenue">Este ejercicio aún no tiene instrucciones.</p>
         @endif
+
+        {{-- Los que vienen de wger llevan su atribución (licencia CC BY-SA). --}}
+        @if ($ejercicio->es_wger)
+            <p class="mt-3 text-[11px] text-tenue">
+                Datos de <a href="https://wger.de" target="_blank" rel="noopener" class="text-primario hover:underline">wger.de</a> (CC BY-SA 4.0).
+            </p>
+        @endif
     </section>
 
     {{-- ===================== 5. Marcas del usuario ===================== --}}
@@ -147,7 +154,8 @@
     {{-- ===================== 8. Agregar a una rutina ===================== --}}
     {{-- Elige una de sus rutinas en el <select> y la manda por POST a
          ejercicios.agregar (RutinaController@agregarEjercicio), que lo suma
-         al final con 3 × 10. Sin rutinas, invita a armar una con la IA. --}}
+         al final con 3 × 10. También se puede empezar una rutina nueva con
+         este ejercicio (editor con ?ejercicio=). --}}
     <section class="aparecer mt-5" style="--i: 7">
         <x-titulo-seccion texto="Agregar a una rutina" />
 
@@ -166,11 +174,20 @@
                 </button>
             </form>
             <x-input-error :messages="$errors->get('rutina_id')" class="mt-1.5" />
+            <a href="{{ route('rutinas.nueva', ['ejercicio' => $ejercicio->id]) }}" class="mt-2 inline-block text-sm font-semibold text-primario hover:underline">
+                o crea una rutina nueva con este ejercicio
+            </a>
         @else
-            <p class="mt-2 text-sm text-tenue">
-                Aún no tienes rutinas.
-                <a href="{{ route('rutinas.generar') }}" class="font-semibold text-primario hover:underline">Arma una con el coach</a>.
-            </p>
+            <p class="mt-2 text-sm text-tenue">Aún no tienes rutinas.</p>
+            <div class="mt-2 flex flex-wrap gap-2">
+                <a href="{{ route('rutinas.nueva', ['ejercicio' => $ejercicio->id]) }}"
+                   class="boton-primario inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-white">
+                    <x-icono nombre="mas" class="size-4" /> Crear rutina con este ejercicio
+                </a>
+                <a href="{{ route('rutinas.generar') }}" class="inline-flex items-center rounded-xl border border-borde px-4 py-2.5 text-sm font-semibold text-texto hover:border-primario/60">
+                    Armar una con el coach
+                </a>
+            </div>
         @endif
     </section>
 </x-app-layout>

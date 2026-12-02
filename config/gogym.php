@@ -59,10 +59,15 @@ return [
     | ejercicio trae todas sus traducciones y pesa ~12 KB, así que se pide una
     | sola página y se guarda en caché para no repetir la llamada en cada visita.
     |
+    | 'indice' es la lista compacta de TODOS los ejercicios de wger (nombre,
+    | categoría, equipo e imagen) para buscar al editar una rutina. Se arma
+    | con `php artisan gogym:wger-indice` (ver App\Support\Wger).
+    |
     */
 
     'wger' => [
         'url' => env('GOGYM_WGER_URL', 'https://wger.de/api/v2'),
+        'indice' => database_path('data/wger.json'),
         'limite' => 60,
         'cache_horas' => 24,
         'timeout_segundos' => 15,

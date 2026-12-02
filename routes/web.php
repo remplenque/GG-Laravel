@@ -55,6 +55,10 @@ Route::middleware('auth')->group(function () {
     // "Guardar en mis rutinas": pasa la propuesta de la sesión a la base de datos.
     Route::post('rutinas/propuesta', [RutinaController::class, 'guardar'])->name('rutinas.guardar');
 
+    // Crear una rutina a mano: el editor vacío y su envío.
+    Route::get('rutinas/nueva', [RutinaController::class, 'nueva'])->name('rutinas.nueva');
+    Route::post('rutinas', [RutinaController::class, 'crear'])->name('rutinas.crear');
+
     // Detalle de una rutina. {rutina} es el id y, como el método recibe
     // "Rutina $rutina", Laravel busca la fila solo (route model binding) y
     // responde 404 si no existe. whereNumber('rutina') acepta solo números:
@@ -110,6 +114,16 @@ Route::middleware('auth')->group(function () {
     // como ese acepta cualquier texto, si estuviera primero tomaría "wger"
     // como el id de un ejercicio y respondería 404.
     Route::get('ejercicios/wger', [EjercicioController::class, 'wger'])->name('ejercicios.wger');
+
+    // Buscador del editor de rutinas: responde JSON con los ejercicios de la
+    // biblioteca o de wger que coinciden con ?q=. También va antes de
+    // ejercicios/{ejercicio}, por la misma razón.
+    Route::get('ejercicios/buscar', [EjercicioController::class, 'buscar'])->name('ejercicios.buscar');
+
+    // "Agregar a una rutina" desde Explorar en wger: {wger} es el id de wger.
+    Route::post('ejercicios/wger/{wger}/agregar', [RutinaController::class, 'agregarWger'])
+        ->whereNumber('wger')
+        ->name('ejercicios.wger.agregar');
 
     Route::get('ejercicios/{ejercicio}', [EjercicioController::class, 'show'])->name('ejercicios.show');
 

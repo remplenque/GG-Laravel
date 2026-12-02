@@ -94,7 +94,7 @@ vercel deploy --prod
 app/
 ├── Http/Controllers/
 │   ├── InicioController.php        # 01 · Inicio y sugerencia IA con respaldo local
-│   ├── RutinaController.php        # Rutinas, detalle, 03 · Generar, 04 · Propuesta, guardar y editar (hecho)
+│   ├── RutinaController.php        # Rutinas, detalle, 03 · Generar, 04 · Propuesta, guardar, crear y editar (hecho)
 │   ├── CoachController.php         # 02 · Coach IA y conversaciones guardadas por cuenta
 │   ├── EntrenamientoController.php # Historial y CRUD de la vista 05
 │   ├── EjercicioController.php     # Biblioteca, 06 · Detalle y Explorar en wger (hecho)
@@ -109,7 +109,7 @@ app/
     ├── Formato.php                 # Miles, minutos y fechas en español
     ├── PropuestaRutina.php         # Rutina con IA: ejercicios permitidos, generar y validar
     ├── Coach.php                   # Coach IA: instrucciones del agente, contexto y responder
-    └── Wger.php                    # Cliente de la API de wger (con caché)
+    └── Wger.php                    # Cliente de wger: explorar, buscar (índice local) y copiar ejercicios
 config/gogym.php                    # Ajustes de la app (imágenes, MET, biblioteca, rutina con IA, wger, cuenta demo)
 database/
 ├── data/ejercicios.json            # Catálogo RepDB (601 ejercicios, ya traducido al español)
@@ -136,6 +136,24 @@ cada día pasa a ser una rutina y entra a la rotación de Inicio y Perfil.
 nivel), `RutinaAgent` devuelve la propuesta con salida estructurada y Laravel vuelve a
 validarla antes de mostrarla. Si la salida no cumple el contrato se reintenta una vez.
 Sin claves de IA se usa el mismo generador local por reglas.
+
+## Crear y editar rutinas
+
+`/rutinas/nueva` (crear a mano) y `/rutinas/{id}/editar` usan el mismo editor
+(`resources/js/modulos/editor-rutina.js`): ordenar con flechas, quitar con "Deshacer",
+series / repeticiones / descanso con − y +, carga y nota, y aviso si se sale sin
+guardar. "Agregar ejercicio" abre un buscador con dos fuentes:
+
+- **Biblioteca**: el catálogo RepDB de la base de datos.
+- **wger**: busca en `database/data/wger.json`, un índice de los ~1000 ejercicios de
+  wger (la API no busca por nombre y bajarla entera tarda casi un minuto). Al guardar,
+  el ejercicio elegido se copia a la tabla `ejercicios` con id `wger-{id}` y desde ahí
+  funciona como cualquier otro. Para actualizar el índice: `php artisan gogym:wger-indice`.
+
+El formulario manda la lista completa en orden y `RutinaController@sincronizar` deja
+la rutina igual: actualiza, reordena, agrega y quita. Los minutos se recalculan según
+series, repeticiones y descansos. También se agrega desde la ficha de un ejercicio y
+desde Explorar en wger.
 
 ## Coach IA
 

@@ -8,7 +8,7 @@
         <x-head />
     </head>
     <body>
-        <div class="mx-auto grid min-h-dvh max-w-6xl lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:px-10">
+        <div class="mx-auto grid min-h-pantalla max-w-6xl lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:px-10">
             {{-- ===================== Propuesta (solo lg) ===================== --}}
             <section class="relative hidden flex-col justify-center py-16 lg:flex" aria-hidden="true">
                 <div class="pointer-events-none absolute left-10 top-1/4 size-72 rounded-full bg-primario/20 blur-3xl"></div>

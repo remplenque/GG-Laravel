@@ -73,6 +73,8 @@ Vercel corre PHP con el runtime comunitario `vercel-php@0.9.0` (PHP 8.5):
   siguiente consulta). Usar la URL *pooled* (host con `-pooler`) y `DB_SCHEMA=public`
   (`vercel.json`): el pooler de Neon no conserva `SET search_path` entre consultas, así
   que otro schema fallaría. `gogym:esquema` sigue sirviendo para bases con otro schema.
+  La libpq del runtime PHP de Vercel no tiene SNI: `App\Database\NeonPostgresConnector`
+  agrega `options='endpoint=ep-…'` al DSN cuando el host es de Neon.
   Conviene que la función y la base estén en la misma región.
 - En cada deploy, el script `vercel` de `composer.json` crea el schema si falta, migra y
   carga el catálogo de ejercicios (y la cuenta demo, solo si `GOGYM_DEMO=true`).

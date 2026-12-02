@@ -104,6 +104,16 @@ return [
             'driver' => 'gemini',
             'key' => env('GEMINI_API_KEY'),
             'url' => env('GEMINI_URL', 'https://generativelanguage.googleapis.com/v1beta/'),
+            // En el plan gratis los modelos "flash" grandes responden seguido
+            // 503 (alta demanda); el "flash-lite" es el que contesta estable.
+            // Se cambia sin tocar código con GEMINI_MODEL / GEMINI_MODEL_BARATO.
+            'models' => [
+                'text' => [
+                    'default' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+                    'smartest' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+                    'cheapest' => env('GEMINI_MODEL_BARATO', 'gemini-3.5-flash-lite'),
+                ],
+            ],
         ],
 
         'groq' => [

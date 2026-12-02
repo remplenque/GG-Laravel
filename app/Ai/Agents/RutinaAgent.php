@@ -26,11 +26,11 @@ class RutinaAgent implements Agent, HasStructuredOutput
     public function schema(JsonSchema $schema): array
     {
         return [
-            'nombre' => $schema->string()->required(),
-            'explicacion' => $schema->string()->required(),
+            'nombre' => $schema->string()->description('Nombre del plan, máximo 60 caracteres.')->required(),
+            'explicacion' => $schema->string()->description('Por qué este plan, máximo 600 caracteres.')->required(),
             'dias' => $schema->array()->items(
                 $schema->object(fn (JsonSchema $schema) => [
-                    'nombre' => $schema->string()->required(),
+                    'nombre' => $schema->string()->description('Nombre corto del día, máximo 40 caracteres.')->required(),
                     'ejercicios' => $schema->array()->items(
                         $schema->object(fn (JsonSchema $schema) => [
                             'ejercicio_id' => $schema->string()->required(),
@@ -38,7 +38,7 @@ class RutinaAgent implements Agent, HasStructuredOutput
                             'repeticiones' => $schema->integer()->required(),
                             'descanso_seg' => $schema->integer()->required(),
                             'rpe' => $schema->integer()->required(),
-                            'nota' => $schema->string()->nullable()->required(),
+                            'nota' => $schema->string()->description('Máximo 200 caracteres.')->nullable()->required(),
                         ])
                     )->required(),
                 ])

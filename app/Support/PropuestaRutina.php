@@ -7,6 +7,7 @@ use App\Models\Ejercicio;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -216,6 +217,7 @@ class PropuestaRutina
     public function validar(array $propuesta, Collection $permitidos, int $dias): array
     {
         $ids = $permitidos->pluck('id')->all();
+        $propuesta = $this->recortarTextos($propuesta);
 
         // La notación con puntos entra en arreglos anidados y el * es "cada
         // elemento": 'dias.*.ejercicios.*.series' son las series de CADA
@@ -233,6 +235,37 @@ class PropuestaRutina
             'dias.*.ejercicios.*.rpe' => 'required|integer|between:5,10',
             'dias.*.ejercicios.*.nota' => 'nullable|string|max:200',
         ])->validate();
+    }
+
+    /**
+     * Un texto un poco más largo de la cuenta no es motivo para descartar la
+     * rutina entera (los modelos "lite" a veces se pasan en el nombre): se
+     * recorta al largo que valida validar(). Ejercicios, series, reps,
+     * descanso y RPE se siguen validando sin tolerancia.
+     */
+    private function recortarTextos(array $propuesta): array
+    {
+        $recortar = fn (mixed $texto, int $max) => is_string($texto)
+            ? Str::limit(trim($texto), $max - 1, '…')
+            : $texto;
+
+        $propuesta['nombre'] = $recortar($propuesta['nombre'] ?? null, 60);
+        $propuesta['explicacion'] = $recortar($propuesta['explicacion'] ?? null, 600);
+
+        foreach (is_array($propuesta['dias'] ?? null) ? $propuesta['dias'] : [] as $i => $dia) {
+            if (! is_array($dia)) {
+                continue;
+            }
+            $propuesta['dias'][$i]['nombre'] = $recortar($dia['nombre'] ?? null, 40);
+
+            foreach (is_array($dia['ejercicios'] ?? null) ? $dia['ejercicios'] : [] as $j => $ejercicio) {
+                if (is_array($ejercicio) && isset($ejercicio['nota'])) {
+                    $propuesta['dias'][$i]['ejercicios'][$j]['nota'] = $recortar($ejercicio['nota'], 200);
+                }
+            }
+        }
+
+        return $propuesta;
     }
 
     /**

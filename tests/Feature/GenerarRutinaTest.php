@@ -267,6 +267,32 @@ class GenerarRutinaTest extends TestCase
         $this->assertNull(session('rutina_ia'));
     }
 
+    public function test_validar_recorta_textos_largos_pero_no_ejercicios_inventados(): void
+    {
+        $propuestas = app(PropuestaRutina::class);
+        $permitidos = $propuestas->permitidos($this->datos());
+        $ejercicio = ['series' => 3, 'repeticiones' => 10, 'descanso_seg' => 90, 'rpe' => 7, 'nota' => str_repeat('n', 250)];
+        $dia = fn (string $nombre) => ['nombre' => $nombre, 'ejercicios' => $permitidos->take(3)->map(
+            fn ($e) => ['ejercicio_id' => $e->id] + $ejercicio
+        )->values()->all()];
+        $larga = [
+            'nombre' => 'Plan de hipertrofia de cuerpo completo para principiantes con mancuernas en casa',
+            'explicacion' => str_repeat('Explicación. ', 60),
+            'dias' => [$dia(str_repeat('Día largo ', 6)), $dia('B'), $dia('C'), $dia('D')],
+        ];
+
+        $valida = $propuestas->validar($larga, $permitidos, 4);
+        $this->assertSame(60, mb_strlen($valida['nombre']));
+        $this->assertStringEndsWith('…', $valida['nombre']);
+        $this->assertLessThanOrEqual(600, mb_strlen($valida['explicacion']));
+        $this->assertLessThanOrEqual(40, mb_strlen($valida['dias'][0]['nombre']));
+        $this->assertLessThanOrEqual(200, mb_strlen($valida['dias'][0]['ejercicios'][0]['nota']));
+
+        $larga['dias'][1]['ejercicios'][0]['ejercicio_id'] = 'press-en-la-luna';
+        $this->expectException(ValidationException::class);
+        $propuestas->validar($larga, $permitidos, 4);
+    }
+
     // ===================== Paso 4 · Guardar =====================
 
     public function test_guardar_crea_una_rutina_por_dia_en_la_cuenta(): void

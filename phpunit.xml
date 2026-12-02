@@ -26,6 +26,11 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
+        <env name="DATABASE_URL" value="" force="true"/>
+        <!-- Las pruebas nunca llaman a la IA real aunque .env tenga claves:
+             sin claves se usan las respuestas por reglas o los fakes. -->
+        <env name="GROQ_API_KEY" value="" force="true"/>
+        <env name="GEMINI_API_KEY" value="" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

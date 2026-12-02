@@ -15,6 +15,13 @@ class PasswordController extends Controller
      */
     public function update(Request $request): RedirectResponse
     {
+        if ($request->user()->esDemo()) {
+            return back()->withErrors(
+                ['current_password' => 'La cuenta demo es compartida: su contraseña no se puede cambiar.'],
+                'updatePassword',
+            );
+        }
+
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
             'password' => ['required', Password::defaults(), 'confirmed'],

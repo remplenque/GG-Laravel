@@ -106,14 +106,18 @@ return [
     |
     | La crea DemoSeeder con rutinas y dos semanas de entrenamientos.
     |
+    | 'activa' muestra el botón "Entrar con la cuenta demo" en el login y deja
+    | que `db:seed` la cree. Por defecto está activa en local y apagada en
+    | producción: es una sola cuenta compartida por todos los que entran con
+    | el botón, así que cada visitante vería lo que escribieron los demás en
+    | el coach. Para encenderla en producción: GOGYM_DEMO=true.
+    |
     */
 
     'demo' => [
+        'activa' => (bool) env('GOGYM_DEMO', env('GOGYM_DEMO_BOTON', env('APP_ENV', 'production') !== 'production')),
         'email' => env('GOGYM_DEMO_EMAIL', 'demo@gogym.app'),
         'password' => env('GOGYM_DEMO_PASSWORD', 'demo2026'),
-        // Muestra el botón "Entrar con la cuenta demo" en el login (útil
-        // para la presentación). Ponlo en false para ocultarlo.
-        'boton' => (bool) env('GOGYM_DEMO_BOTON', true),
     ],
 
 ];

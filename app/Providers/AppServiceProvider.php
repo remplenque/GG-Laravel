@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Database\NeonPostgresConnector;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -17,7 +18,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Postgres con el endpoint de Neon en el DSN (la libpq de Vercel no
+        // tiene SNI). Ver App\Database\NeonPostgresConnector.
+        $this->app->bind('db.connector.pgsql', NeonPostgresConnector::class);
     }
 
     /**

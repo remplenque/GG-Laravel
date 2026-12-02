@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;
+use Pdo\Pgsql;
 
 return [
 
@@ -86,7 +87,7 @@ return [
 
         'pgsql' => [
             'driver' => 'pgsql',
-            // En Vercel la conexión llega en DATABASE_URL (Supabase o Neon).
+            // En Vercel la conexión llega en DATABASE_URL (Neon, URL pooled).
             'url' => env('DB_URL', env('DATABASE_URL')),
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '5432'),
@@ -96,10 +97,19 @@ return [
             'charset' => env('DB_CHARSET', 'utf8'),
             'prefix' => '',
             'prefix_indexes' => true,
-            // Schema propio (DB_SCHEMA): en Supabase las tablas de Laravel van
-            // en "gogym" y no en "public", que expone la API REST de Supabase.
+            // Schema de las tablas (DB_SCHEMA). Con el pooler de Neon debe ser
+            // "public": el pooler no conserva SET search_path entre consultas.
             'search_path' => env('DB_SCHEMA', 'public'),
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // El pooler de Neon (PgBouncer en modo transacción) no soporta el
+            // DEALLOCATE que PDO manda al liberar cada prepared statement: dentro
+            // de una transacción la aborta (SQLSTATE 25P02). Con DISABLE_PREPARES
+            // la consulta y sus parámetros viajan juntos, sin statement con nombre.
+            'options' => match (true) {
+                class_exists(Pgsql::class) => [Pgsql::ATTR_DISABLE_PREPARES => true],
+                defined('PDO::PGSQL_ATTR_DISABLE_PREPARES') => [PDO::PGSQL_ATTR_DISABLE_PREPARES => true],
+                default => [],
+            },
         ],
 
         'sqlsrv' => [

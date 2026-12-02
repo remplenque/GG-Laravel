@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -110,6 +112,41 @@ class PerfilEdicionTest extends TestCase
         $this->assertDatabaseCount('entrenamientos', 0);
         $this->assertDatabaseCount('agent_conversations', 0);
         $this->assertDatabaseCount('agent_conversation_messages', 0);
+    }
+
+    public function test_la_cuenta_demo_no_se_puede_borrar_ni_cambiar_su_clave(): void
+    {
+        $this->seed(DemoSeeder::class);
+        $demo = User::where('email', config('gogym.demo.email'))->firstOrFail();
+        $clave = config('gogym.demo.password');
+
+        $this->actingAs($demo)->from(route('perfil.editar'))
+            ->put(route('password.update'), [
+                'current_password' => $clave,
+                'password' => 'otra-clave-123',
+                'password_confirmation' => 'otra-clave-123',
+            ])
+            ->assertRedirect(route('perfil.editar'))
+            ->assertSessionHasErrorsIn('updatePassword', 'current_password');
+
+        $this->actingAs($demo)->from(route('perfil.editar'))
+            ->delete(route('perfil.eliminar'), ['password' => $clave])
+            ->assertRedirect(route('perfil.editar'))
+            ->assertSessionHasErrorsIn('eliminarCuenta', 'password');
+
+        $this->assertModelExists($demo);
+        $this->assertTrue(Hash::check($clave, $demo->fresh()->password));
+    }
+
+    public function test_con_la_demo_apagada_no_hay_boton_ni_cuenta_demo(): void
+    {
+        config(['gogym.demo.activa' => false]);
+
+        $this->get(route('login'))->assertOk()->assertDontSee('Entrar con la cuenta demo');
+
+        $this->seed(DatabaseSeeder::class);
+        $this->assertDatabaseMissing('users', ['email' => config('gogym.demo.email')]);
+        $this->assertDatabaseHas('ejercicios', ['id' => 'bench-press']);
     }
 
     public function test_el_perfil_muestra_constancia_volumen_y_marcas(): void

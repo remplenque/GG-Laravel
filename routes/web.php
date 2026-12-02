@@ -37,9 +37,9 @@ Route::middleware('auth')->group(function () {
     Route::get('rutinas/generar', [RutinaController::class, 'generar'])->name('rutinas.generar');
 
     // El formulario "Arma tu rutina" se envía aquí (POST: manda datos). Cada
-    // envío va a gastar una llamada a la IA, así que throttle:5,1 deja máximo
-    // 5 por minuto por usuario; el sexto recibe un 429 "Demasiadas solicitudes".
-    // Cuando Ian defina el limitador 'ia', se cambia por throttle:ia.
+    // envío gasta una llamada a la IA: el limitador 'ia-rutinas'
+    // (AppServiceProvider) deja máximo 5 por minuto por usuario; el sexto
+    // recibe un 429 "Demasiadas solicitudes".
     Route::post('rutinas/generar', [RutinaController::class, 'proponer'])
         ->middleware('throttle:ia-rutinas')
         ->name('rutinas.proponer');
@@ -93,9 +93,9 @@ Route::middleware('auth')->group(function () {
         ->name('entrenamientos.destroy');
 
     // Vista 02 · Coach IA (chat): ver la conversación, enviar una pregunta y
-    // empezar una nueva (borra la actual). Cada pregunta va a gastar una
-    // llamada a la IA: throttle:10,1 deja máximo 10 por minuto por usuario.
-    // Cuando Ian defina el limitador 'ia', se cambia por throttle:ia.
+    // empezar una nueva (borra la actual). Cada pregunta gasta una llamada a
+    // la IA: el limitador 'ia' (AppServiceProvider) deja máximo 10 por minuto
+    // por usuario.
     Route::get('coach', [CoachController::class, 'index'])->name('coach');
     Route::post('coach', [CoachController::class, 'preguntar'])
         ->middleware('throttle:ia')

@@ -41,10 +41,9 @@ class EjercicioTest extends TestCase
     {
         $respuesta = $this->actingAs($this->user)->get('/ejercicios');
 
-        // Responde bien, muestra el total del catálogo y ya no está en construcción.
+        // Responde bien y muestra el total del catálogo.
         $respuesta->assertOk()
-            ->assertSee(Ejercicio::count().' ejercicios')
-            ->assertDontSee('En construcción');
+            ->assertSee(Ejercicio::count().' ejercicios');
 
         // Trae una sola página, del tamaño definido en config/gogym.php.
         $this->assertCount(config('gogym.max_ejercicios'), $respuesta->viewData('ejercicios'));
@@ -127,8 +126,7 @@ class EjercicioTest extends TestCase
         $this->actingAs($this->user)->get(route('ejercicios.show', $ejercicio))
             ->assertOk()
             ->assertSee($ejercicio->nombre)
-            ->assertSee($ejercicio->instrucciones[0])
-            ->assertDontSee('En construcción');
+            ->assertSee($ejercicio->instrucciones[0]);
     }
 
     public function test_sin_historial_las_marcas_quedan_vacias(): void

@@ -42,7 +42,6 @@ class CoachTest extends TestCase
     {
         $this->actingAs($this->user)->get(route('coach'))
             ->assertOk()
-            ->assertDontSee('En construcción')
             ->assertSee('Hola, Vicente')
             ->assertSee('¿Cuánto descanso entre series?')
             ->assertSee('Orientación general');

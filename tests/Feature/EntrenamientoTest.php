@@ -57,13 +57,13 @@ class EntrenamientoTest extends TestCase
         ], $cambios);
     }
 
-    public function test_historial_y_registro_ya_no_estan_en_construccion(): void
+    public function test_historial_y_registro_se_muestran(): void
     {
         $this->actingAs($this->user)->get(route('entrenamientos.index'))
-            ->assertOk()->assertDontSee('En construcción')->assertSee('Aún no registras entrenamientos');
+            ->assertOk()->assertSee('Aún no registras entrenamientos');
 
         $this->actingAs($this->user)->get(route('entrenamientos.create', ['rutina' => $this->rutina]))
-            ->assertOk()->assertDontSee('En construcción')->assertSee($this->ejercicio->nombre);
+            ->assertOk()->assertSee($this->ejercicio->nombre);
     }
 
     public function test_guarda_una_sesion_con_sus_series(): void

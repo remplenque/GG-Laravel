@@ -44,7 +44,6 @@ class PerfilTest extends TestCase
             ->assertSee('Próximos entrenamientos')
             ->assertSee('Push A')
             ->assertSee('Ganar músculo')
-            ->assertSee('Tu progreso este mes')
-            ->assertDontSee('En construcción');
+            ->assertSee('Tu progreso este mes');
     }
 }

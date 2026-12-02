@@ -92,6 +92,13 @@ class PerfilController extends Controller
      */
     public function eliminar(Request $request): RedirectResponse
     {
+        if ($request->user()->esDemo()) {
+            return back()->withErrors(
+                ['password' => 'La cuenta demo es compartida y no se puede borrar.'],
+                'eliminarCuenta',
+            );
+        }
+
         $request->validateWithBag('eliminarCuenta', [
             'password' => ['required', 'current_password'],
         ]);

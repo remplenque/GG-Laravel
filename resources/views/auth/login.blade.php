@@ -31,7 +31,9 @@
                 <input id="remember_me" type="checkbox" class="rounded border-borde bg-fondo text-primario-fuerte focus:ring-primario" name="remember">
                 {{ __('Remember me') }}
             </label>
-            @if (Route::has('password.request'))
+            {{-- Sin un servicio de correo (MAIL_MAILER=log) el enlace de
+                 recuperación nunca llegaría: en producción se oculta. --}}
+            @if (Route::has('password.request') && ! (app()->isProduction() && config('mail.default') === 'log'))
                 <a class="text-sm text-primario hover:underline" href="{{ route('password.request') }}">{{ __('Forgot your password?') }}</a>
             @endif
         </div>
@@ -42,7 +44,7 @@
         </x-primary-button>
     </form>
 
-    @if (config('gogym.demo.boton') && config('gogym.demo.email'))
+    @if (config('gogym.demo.activa') && config('gogym.demo.email'))
         <div class="my-5 flex items-center gap-3 text-[11px] uppercase tracking-widest text-tenue">
             <span class="h-px flex-1 bg-borde"></span> o <span class="h-px flex-1 bg-borde"></span>
         </div>

@@ -14,9 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            EjercicioSeeder::class,
-            DemoSeeder::class,
-        ]);
+        $this->call(EjercicioSeeder::class);
+
+        // La cuenta demo solo existe si está activa (config/gogym.php).
+        if (config('gogym.demo.activa')) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

@@ -7,6 +7,8 @@
         "dev": "vite"
     },
     "devDependencies": {
+        "@neon/config": "^1.14.14",
+        "@neon/env": "^2.1.17",
         "@tailwindcss/forms": "^0.5.2",
         "@tailwindcss/vite": "^4.0.0",
         "alpinejs": "^3.4.2",

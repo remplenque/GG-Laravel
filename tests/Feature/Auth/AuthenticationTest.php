@@ -17,6 +17,18 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_en_produccion_sin_correo_se_oculta_recuperar_clave(): void
+    {
+        $enlace = 'href="'.route('password.request').'"';
+
+        config(['mail.default' => 'smtp']);
+        $this->get('/login')->assertSee($enlace, false);
+
+        $this->app['env'] = 'production';
+        config(['mail.default' => 'log']);
+        $this->get('/login')->assertDontSee($enlace, false);
+    }
+
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();

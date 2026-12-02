@@ -27,3 +27,7 @@ Thumbs.db
 .vercel
 .env*
 !.env.example
+
+# Config local de MCP (no es parte de la app)
+.mcp.json
+.neon

@@ -60,6 +60,19 @@ class User extends Authenticatable
         ));
     }
 
+    /**
+     * La cuenta demo es compartida: nadie puede cambiarle la contraseña ni
+     * borrarla, o dejaría sin demo a todos los demás.
+     */
+    public function esDemo(): bool
+    {
+        $email = config('gogym.demo.email');
+
+        return config('gogym.demo.activa')
+            && filled($email)
+            && Str::lower($this->email) === Str::lower($email);
+    }
+
     public function esDiaEntrenamiento(CarbonInterface $fecha): bool
     {
         return in_array($fecha->dayOfWeekIso - 1, $this->dias_entrenamiento ?? [], true);

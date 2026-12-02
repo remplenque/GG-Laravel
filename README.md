@@ -1,10 +1,10 @@
 # Go Gym · Laravel
 
-Versión web (mobile-first) de Go Gym para la Unidad 3. Mantiene la idea, el diseño
-y el modelo de datos de la versión en Flutter (`Previous work/`) y suma el Coach IA.
-La propuesta y el mockup están en `Documentación/`.
+Go Gym en la web (mobile-first): registra tus entrenamientos, pregúntale al Coach IA
+y arma rutinas según tu objetivo y tu tiempo. Nació como proyecto de la Unidad 3
+(la propuesta y el mockup están en `Documentación/`) y sigue como producto.
 
-**En vivo:** https://go-gym-blond.vercel.app (botón "Entrar con la cuenta demo" en el login).
+**En vivo:** https://go-gym-blond.vercel.app
 
 ## Requisitos
 
@@ -38,6 +38,11 @@ Abrir http://localhost:8000 e iniciar sesión con la cuenta demo
 (`GOGYM_DEMO_EMAIL` / `GOGYM_DEMO_PASSWORD` en `.env`). Las sesiones demo son relativas
 al día en que se corre el seeder: `php artisan db:seed --class=DemoSeeder` la deja al día.
 
+La cuenta demo está activa en local y **apagada en producción**: es una sola cuenta
+compartida, así que cada visitante vería las conversaciones del coach de los demás.
+Para encenderla en un deploy: `GOGYM_DEMO=true`. Aunque esté activa, su contraseña no
+se puede cambiar y la cuenta no se puede borrar.
+
 ```bash
 php artisan test
 ```
@@ -63,13 +68,18 @@ Vercel corre PHP con el runtime comunitario `vercel-php@0.9.0` (PHP 8.5):
 
 - `api/index.php` es la entrada; `public/` se sirve como estático (`vercel.json`).
 - Las cachés de Laravel y las vistas compiladas van a `/tmp` (variables en `vercel.json`).
-- La base de datos es el proyecto de Supabase, en el schema **`gogym`** (no en `public`,
-  que expone la API REST y ya tiene las tablas de Flutter) con el rol `gogym_app`, que solo
-  tiene acceso a ese schema. Conexión por el *Session pooler* (IPv4).
+- Base de datos: cualquier Postgres por `DATABASE_URL` (recomendado: Neon desde el
+  Marketplace de Vercel, plan gratis; se suspende sin uso y despierta solo con la
+  siguiente consulta). Usar la URL *pooled* (host con `-pooler`) y `DB_SCHEMA=public`
+  (`vercel.json`): el pooler de Neon no conserva `SET search_path` entre consultas, así
+  que otro schema fallaría. `gogym:esquema` sigue sirviendo para bases con otro schema.
+  Conviene que la función y la base estén en la misma región.
 - En cada deploy, el script `vercel` de `composer.json` crea el schema si falta, migra y
-  corre los seeders (la cuenta demo queda al día).
+  carga el catálogo de ejercicios (y la cuenta demo, solo si `GOGYM_DEMO=true`).
 - Variables en Vercel: `APP_KEY`, `APP_URL` y `DATABASE_URL` (secretas). Para la IA real,
-  agregar `GROQ_API_KEY` y/o `GEMINI_API_KEY` y volver a desplegar.
+  `GROQ_API_KEY` (console.groq.com) y/o `GEMINI_API_KEY` (aistudio.google.com), y volver
+  a desplegar. Sin claves, el coach y las rutinas responden por reglas.
+- Sin servicio de correo (`MAIL_MAILER=log`) el login oculta "¿Olvidaste tu contraseña?".
 
 ```bash
 npm run build

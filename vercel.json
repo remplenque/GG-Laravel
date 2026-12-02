@@ -5,7 +5,7 @@
     "buildCommand": "npm run build",
     "outputDirectory": "public",
     "regions": [
-        "pdx1"
+        "gru1"
     ],
     "build": {
         "env": {
@@ -15,7 +15,7 @@
             "APP_TIMEZONE": "America/Santiago",
             "APP_LOCALE": "es",
             "LOG_CHANNEL": "stderr",
-            "DB_SCHEMA": "gogym"
+            "DB_SCHEMA": "public"
         }
     },
     "functions": {
@@ -62,6 +62,6 @@
         "LOG_CHANNEL": "stderr",
         "LOG_LEVEL": "warning",
         "MAIL_MAILER": "log",
-        "DB_SCHEMA": "gogym"
+        "DB_SCHEMA": "public"
     }
 }

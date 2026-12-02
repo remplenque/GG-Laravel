@@ -1,5 +1,16 @@
 @import 'tailwindcss';
 
+/* Fuentes servidas desde el propio sitio (antes fonts.bunny.net): sin la
+   conexión extra a otro dominio, que bloqueaba el primer render ~0,8 s en
+   móvil. Solo el subconjunto latino (incluye tildes y ñ). */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+
 @plugin '@tailwindcss/forms';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -44,6 +55,24 @@
     body {
         @apply bg-fondo text-texto font-sans antialiased;
         min-height: 100dvh;
+        /* Instalada como app (pantalla completa, viewport-fit=cover), la
+           página llega bajo la barra de estado y el notch: estos márgenes la
+           corren a la zona visible. En el navegador valen 0. */
+        padding-top: env(safe-area-inset-top);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+
+    /* Sin zoom por doble toque en controles: tocar "Serie hecha" dos veces
+       seguidas marca dos series en vez de acercar la página. */
+    a,
+    button,
+    input,
+    label,
+    select,
+    textarea,
+    [role='button'] {
+        touch-action: manipulation;
     }
 
     /* Luces de fondo: dos halos muy suaves (azul arriba, violeta abajo) que
@@ -96,6 +125,12 @@
         color-mix(in oklab, var(--color-borde) 45%, transparent) 0 7px,
         transparent 7px 16px
     );
+}
+
+/* Alto de pantalla menos la barra de estado: instalada en iPhone el body ya
+   suma ese margen arriba, y con 100dvh sobraría un scroll fantasma. */
+@utility min-h-pantalla {
+    min-height: calc(100dvh - env(safe-area-inset-top));
 }
 
 @utility pb-seguro {

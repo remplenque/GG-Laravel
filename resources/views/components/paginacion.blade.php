@@ -11,7 +11,7 @@
                 <x-icono nombre="flecha-izq" class="size-4" /> Anterior
             </a>
         @else
-            <span class="flex items-center gap-1 rounded-xl border border-borde/60 px-3 py-2 text-xs text-tenue/50">
+            <span aria-disabled="true" class="flex items-center gap-1 rounded-xl border border-borde/60 px-3 py-2 text-xs text-tenue/50">
                 <x-icono nombre="flecha-izq" class="size-4" /> Anterior
             </span>
         @endif
@@ -24,7 +24,7 @@
                 Siguiente <x-icono nombre="flecha-der" class="size-4" />
             </a>
         @else
-            <span class="flex items-center gap-1 rounded-xl border border-borde/60 px-3 py-2 text-xs text-tenue/50">
+            <span aria-disabled="true" class="flex items-center gap-1 rounded-xl border border-borde/60 px-3 py-2 text-xs text-tenue/50">
                 Siguiente <x-icono nombre="flecha-der" class="size-4" />
             </span>
         @endif

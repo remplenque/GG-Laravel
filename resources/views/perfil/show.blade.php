@@ -25,8 +25,8 @@
 
     {{-- ===================== Tarjeta de la cuenta ===================== --}}
     <x-tarjeta class="aparecer relative mt-4 overflow-hidden p-5" style="--i: 1">
-        <div class="pointer-events-none absolute -right-16 -top-20 size-56 rounded-full bg-primario/20 blur-3xl" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute -bottom-24 -left-10 size-48 rounded-full bg-ia/10 blur-3xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -right-28 -top-32 size-80 bg-[radial-gradient(closest-side,rgb(76_141_255/0.2),transparent)]" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-36 -left-20 size-72 bg-[radial-gradient(closest-side,rgb(167_139_250/0.1),transparent)]" aria-hidden="true"></div>
         <div class="relative flex items-center gap-4">
             <div class="grid size-16 shrink-0 place-items-center rounded-2xl border border-primario/50 bg-gradient-to-br from-primario/30 to-primario/5 font-display text-xl font-bold text-primario shadow-lg shadow-primario/20">
                 {{ $user->iniciales ?: '?' }}
@@ -190,6 +190,9 @@
             @endforeach
         </div>
     @endif
+
+    {{-- ===================== App en el teléfono ===================== --}}
+    <x-instalar-app class="mt-7" />
 
     {{-- ===================== Datos personales ===================== --}}
     <x-titulo-seccion texto="Datos personales" accion="Editar" :href="route('perfil.editar')" class="aparecer mt-7" style="--i: 17" />

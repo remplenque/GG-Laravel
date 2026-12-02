@@ -20,7 +20,7 @@
         <x-barra-lateral />
 
         <div class="lg:pl-64">
-            <div class="mx-auto min-h-dvh max-w-md lg:max-w-2xl">
+            <div class="mx-auto min-h-pantalla max-w-md lg:max-w-2xl">
                 <main id="contenido" @class([
                     'px-4 pt-4 lg:px-8 lg:pt-8',
                     'pb-32' => isset($pie),

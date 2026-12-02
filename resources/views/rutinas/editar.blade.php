@@ -61,17 +61,17 @@
                         <div class="mt-3 grid grid-cols-3 gap-2 text-center">
                             <label class="text-[11px] text-tenue">
                                 Series
-                                <input type="number" min="1" max="10" name="ejercicios[{{ $item->id }}][series]"
+                                <input type="number" inputmode="numeric" min="1" max="10" name="ejercicios[{{ $item->id }}][series]"
                                        value="{{ old("ejercicios.{$item->id}.series", $item->series) }}" class="{{ $campo }} mt-1">
                             </label>
                             <label class="text-[11px] text-tenue">
                                 Reps <span class="text-tenue/70">(0 = tiempo)</span>
-                                <input type="number" min="0" max="50" name="ejercicios[{{ $item->id }}][repeticiones]"
+                                <input type="number" inputmode="numeric" min="0" max="50" name="ejercicios[{{ $item->id }}][repeticiones]"
                                        value="{{ old("ejercicios.{$item->id}.repeticiones", $item->repeticiones) }}" class="{{ $campo }} mt-1">
                             </label>
                             <label class="text-[11px] text-tenue">
                                 Descanso (s)
-                                <input type="number" min="0" max="600" step="15" name="ejercicios[{{ $item->id }}][descanso_seg]"
+                                <input type="number" inputmode="numeric" min="0" max="600" step="15" name="ejercicios[{{ $item->id }}][descanso_seg]"
                                        value="{{ old("ejercicios.{$item->id}.descanso_seg", $item->descanso_seg) }}" class="{{ $campo }} mt-1">
                             </label>
                         </div>

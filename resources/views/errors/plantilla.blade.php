@@ -6,7 +6,7 @@
         <x-head :titulo="$titulo" />
     </head>
     <body>
-        <main class="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center px-6 text-center">
+        <main class="mx-auto flex min-h-pantalla max-w-md flex-col items-center justify-center px-6 text-center">
             <div class="aparecer relative" style="--i: 0">
                 <span class="absolute inset-0 rounded-full bg-primario/20 blur-2xl"></span>
                 <span class="relative grid size-20 place-items-center rounded-3xl border border-borde bg-tarjeta text-primario animate-flotar">

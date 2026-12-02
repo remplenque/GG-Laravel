@@ -74,6 +74,9 @@
 
     <x-aviso />
 
+    {{-- Invitación a instalar la app (solo si se puede y no se descartó). --}}
+    <x-instalar-app descartable class="mt-4" />
+
     {{-- Perfil sin completar: sin peso no hay calorías y sin días no hay
          calendario. Un llamado corto para completarlo. --}}
     @if ($perfilIncompleto)

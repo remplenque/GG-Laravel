@@ -6,6 +6,7 @@ import { confeti } from './modulos/confeti';
 import coach from './modulos/coach';
 import registro from './modulos/registro';
 import busqueda from './modulos/busqueda';
+import instalarApp, { registrarServiceWorker } from './modulos/pwa';
 
 window.Alpine = Alpine;
 window.confeti = confeti;
@@ -20,6 +21,7 @@ window.confeti = confeti;
  *   - busqueda:   búsqueda en vivo de la biblioteca.
  *   - navegación: barra de progreso arriba mientras carga otra página.
  *   - confeti:    celebración al guardar un entrenamiento o batir un récord.
+ *   - pwa:        service worker (modo offline) e "Instalar app".
  *
  * Todo es mejora progresiva: sin JavaScript, los formularios y enlaces
  * funcionan igual (Blade + POST normales).
@@ -28,6 +30,9 @@ Alpine.directive('contar', contar);
 Alpine.data('coach', coach);
 Alpine.data('registro', registro);
 Alpine.data('busqueda', busqueda);
+Alpine.data('instalarApp', instalarApp);
+
+registrarServiceWorker();
 
 /* Toast: se cierra solo pasado "duracion" (ms) salvo que sea un error. */
 Alpine.data('toast', (duracion = 4500) => ({

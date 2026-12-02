@@ -20,7 +20,7 @@
     </div>
 
     <button type="button" @click="instalar()" :aria-expanded="ios ? pasosIos : null"
-            class="presionable mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primario-fuerte text-sm font-semibold text-white transition hover:brightness-110">
+            class="presionable mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#2c66f8] text-sm font-semibold text-white transition hover:brightness-110">
         <x-icono nombre="descargar" class="size-4" />
         <span x-text="ios ? 'Cómo instalarla' : 'Instalar app'">Instalar app</span>
     </button>

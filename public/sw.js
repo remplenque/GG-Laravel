@@ -13,7 +13,7 @@
  * VERSION: el navegador instala el nuevo service worker y borra los cachés
  * de la versión anterior.
  */
-const VERSION = 'v1';
+const VERSION = 'v2';
 const ESTATICO = `gogym-estatico-${VERSION}`;
 const RUNTIME = `gogym-runtime-${VERSION}`;
 const MAX_RUNTIME = 80;

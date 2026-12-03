@@ -208,6 +208,35 @@ class PropuestaRutina
     }
 
     /**
+     * Los pasos 1 a 3 juntos: elige los ejercicios permitidos, pide la
+     * propuesta y la valida. Si la primera no calza (con la IA: un ejercicio
+     * inventado, un día de menos…) se pide otra variante una vez más.
+     *
+     * La usan la web (RutinaController) y la API (Api\V1\RutinaController).
+     *
+     * @throws \Throwable si tampoco sale la segunda (ValidationException) o
+     *                    si falla el proveedor de IA
+     */
+    public function armar(array $preferencias, int $variante = 0): array
+    {
+        $permitidos = $this->permitidos($preferencias);
+
+        for ($intento = 0; ; $intento++) {
+            try {
+                return $this->validar(
+                    $this->generar($preferencias, $permitidos, $variante + $intento),
+                    $permitidos,
+                    (int) $preferencias['dias'],
+                );
+            } catch (ValidationException $error) {
+                if ($intento === 1) {
+                    throw $error;
+                }
+            }
+        }
+    }
+
+    /**
      * 3 · Revisa la propuesta. Devuelve solo los campos validados o lanza
      * ValidationException si algo no calza.
      *

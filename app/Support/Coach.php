@@ -6,7 +6,10 @@ use App\Ai\Agents\CoachAgent;
 use App\Models\Ejercicio;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Laravel\Ai\Models\Conversation;
+use Laravel\Ai\Models\ConversationMessage;
 
 /**
  * Coach IA (vista 02): las instrucciones del agente, el contexto que se le
@@ -172,6 +175,90 @@ class Coach
     public function ultimaConversacionId(): ?string
     {
         return $this->ultimaConversacionId;
+    }
+
+    // ============ Conversaciones guardadas (laravel/ai) ============
+    //
+    // CoachAgent guarda cada mensaje en agent_conversations y
+    // agent_conversation_messages. La web recuerda en la sesión cuál es la
+    // conversación abierta; la API no tiene sesión y siempre usa la más
+    // reciente de la cuenta.
+
+    /** La conversación con el coach que la cuenta usó por última vez. */
+    public function conversacionReciente(User $user): ?string
+    {
+        $id = Conversation::query()
+            ->where('participant_type', Conversation::participantType($user))
+            ->where('participant_id', Conversation::participantKey($user))
+            ->whereHas('messages', fn ($consulta) => $consulta->where('agent', CoachAgent::class))
+            ->latest('updated_at')
+            ->value('id');
+
+        return is_string($id) ? $id : null;
+    }
+
+    /**
+     * Los mensajes de una conversación de la cuenta, con la forma de arriba.
+     * null si no existe o es de otra cuenta.
+     *
+     * @return list<array{rol: string, texto: string, ejercicio_id: ?string}>|null
+     */
+    public function mensajesDe(User $user, string $id): ?array
+    {
+        $conversacion = $this->conversacionDe($user, $id);
+        if ($conversacion === null) {
+            return null;
+        }
+
+        // El "Ver ficha" de cada respuesta sale del ejercicio que nombró la
+        // pregunta anterior (no se guarda: se vuelve a calcular).
+        $ejercicioActual = null;
+
+        return $conversacion->messages()
+            ->where('agent', CoachAgent::class)
+            ->oldest()
+            ->get(['role', 'content'])
+            ->map(function (ConversationMessage $mensaje) use (&$ejercicioActual): array {
+                if ($mensaje->role === 'user') {
+                    $ejercicioActual = $this->ejercicioMencionado($mensaje->content)?->id;
+
+                    return ['rol' => 'usuario', 'texto' => $mensaje->content, 'ejercicio_id' => null];
+                }
+
+                $resultado = [
+                    'rol' => 'coach',
+                    'texto' => $mensaje->content,
+                    'ejercicio_id' => $ejercicioActual,
+                ];
+                $ejercicioActual = null;
+
+                return $resultado;
+            })
+            ->values()
+            ->all();
+    }
+
+    /** Borra una conversación de la cuenta con sus mensajes. */
+    public function borrarConversacion(User $user, string $id): void
+    {
+        DB::transaction(function () use ($user, $id): void {
+            $conversacion = $this->conversacionDe($user, $id);
+            if ($conversacion === null) {
+                return;
+            }
+
+            $conversacion->messages()->delete();
+            $conversacion->delete();
+        });
+    }
+
+    private function conversacionDe(User $user, string $id): ?Conversation
+    {
+        return Conversation::query()
+            ->whereKey($id)
+            ->where('participant_type', Conversation::participantType($user))
+            ->where('participant_id', Conversation::participantKey($user))
+            ->first();
     }
 
     private function anteDolor(): string

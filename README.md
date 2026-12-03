@@ -8,7 +8,7 @@ y arma rutinas según tu objetivo y tu tiempo. Nació como proyecto de la Unidad
 
 ## Requisitos
 
-- PHP 8.3+ y Composer (en Windows: [php.new](https://php.new) instala ambos).
+- PHP 8.5+ y Composer (en Windows: [php.new](https://php.new) instala ambos).
 - Node 20+ y npm.
 
 ## Correr el proyecto
@@ -99,17 +99,30 @@ app/
 │   ├── EntrenamientoController.php # Historial y CRUD de la vista 05
 │   ├── EjercicioController.php     # Biblioteca, 06 · Detalle y Explorar en wger (hecho)
 │   ├── PerfilController.php        # Perfil (hecho)
+│   ├── Api/V1/                     # API REST v1 (JSON con tokens de Sanctum, ver docs/API.md)
 │   └── Auth/                       # Laravel Breeze
 ├── Ai/Agents/                      # CoachAgent, RutinaAgent y SugerenciaAgent
-├── Http/Requests/                  # Validación de rutinas y entrenamientos
+├── Http/Requests/                  # Validación de rutinas y entrenamientos (la usan la web y la API)
+├── Http/Resources/                 # Forma del JSON de la API (rutina, ejercicio, entrenamiento, usuario)
 ├── Models/                         # User, Ejercicio, Rutina, RutinaEjercicio, Entrenamiento, EntrenamientoSerie
 ├── Policies/RutinaPolicy.php       # Cada cuenta ve, edita y borra solo sus rutinas
-└── Support/
+└── Support/                        # La lógica que comparten la web y la API
+    ├── PanelInicio.php             # Datos de Inicio: racha, semana, rutina que toca y sugerencia
+    ├── EdicionRutina.php           # Crear, editar y completar rutinas; guardar la propuesta del coach
+    ├── RegistroEntrenamiento.php   # Registrar y editar sesiones, últimas marcas y récords
+    ├── ResumenPerfil.php           # Progreso de Perfil: plan, mapa, volumen y marcas
+    ├── CuentaUsuario.php           # Guardar el perfil y borrar la cuenta
+    ├── BuscadorEjercicios.php      # Buscador del editor (biblioteca o wger)
+    ├── FichaEjercicio.php          # Última vez y mejor marca en un ejercicio
     ├── Historial.php               # Racha, récord y semana (antes EntrenamientosProvider)
     ├── Formato.php                 # Miles, minutos y fechas en español
     ├── PropuestaRutina.php         # Rutina con IA: ejercicios permitidos, generar y validar
     ├── Coach.php                   # Coach IA: instrucciones del agente, contexto y responder
     └── Wger.php                    # Cliente de wger: explorar, buscar (índice local) y copiar ejercicios
+routes/
+├── web.php                         # Las páginas (Blade)
+└── api.php                         # API REST /api/v1
+docs/API.md                         # Rutas, formato y autenticación de la API
 config/gogym.php                    # Ajustes de la app (imágenes, MET, biblioteca, rutina con IA, wger, cuenta demo)
 database/
 ├── data/ejercicios.json            # Catálogo RepDB (601 ejercicios, ya traducido al español)
@@ -125,6 +138,16 @@ resources/views/
 ├── entrenamientos/                 # registrar, editar e historial
 └── auth/                           # Breeze, con el diseño de Go Gym
 ```
+
+## API REST
+
+Además de las páginas, Laravel expone una API REST en `/api/v1` para la app web en React y la futura app móvil.
+
+- **Autenticación:** tokens Bearer de Sanctum.
+- **Formato:** JSON, con los errores en español.
+- **Lógica:** la misma de la web, porque las dos usan `app/Support`.
+
+Todo está en [docs/API.md](docs/API.md). Los tests están en `tests/Feature/Api/`.
 
 ## Rutina con IA
 

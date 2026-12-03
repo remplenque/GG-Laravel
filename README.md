@@ -122,7 +122,10 @@ app/
 routes/
 ├── web.php                         # Las páginas (Blade)
 └── api.php                         # API REST /api/v1
-docs/API.md                         # Rutas, formato y autenticación de la API
+docs/
+├── API.md                          # Rutas, formato y autenticación de la API
+└── FRONTEND.md                     # La app en React: stack, correrla, deploy y qué falta
+web/                                # Frontend en React + TypeScript (consume /api/v1)
 config/gogym.php                    # Ajustes de la app (imágenes, MET, biblioteca, rutina con IA, wger, cuenta demo)
 database/
 ├── data/ejercicios.json            # Catálogo RepDB (601 ejercicios, ya traducido al español)
@@ -148,6 +151,15 @@ Además de las páginas, Laravel expone una API REST en `/api/v1` para la app we
 - **Lógica:** la misma de la web, porque las dos usan `app/Support`.
 
 Todo está en [docs/API.md](docs/API.md). Los tests están en `tests/Feature/Api/`.
+
+## App en React (web/)
+
+`web/` es el nuevo frontend, en React + TypeScript + Vite, y solo consume la API REST.
+
+- **Ya tiene:** entrar, Inicio, Rutinas y Biblioteca.
+- **Mientras tanto:** la app Blade sigue en producción hasta que React tenga todas las pantallas.
+
+Cómo correrlo, desplegarlo y qué falta: [docs/FRONTEND.md](docs/FRONTEND.md).
 
 ## Rutina con IA
 

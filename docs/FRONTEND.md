@@ -78,6 +78,7 @@ Mientras la API acepte cualquier origen (`CORS_ORIGENES=*`) no hay nada más que
 
 - Al entrar, la API entrega un token de Sanctum que se guarda en `localStorage` (llave `gogym.token`) y se manda como `Authorization: Bearer …`.
 - Si la API responde 401 (token vencido o anulado), `cliente.ts` borra el token y la app vuelve a la pantalla de entrada.
+- **Cerrar sesión:** la app borra el token al tiro y después lo anula con `POST /auth/logout`. Así sale sin esperar a la red. Si la anulación falla, el token vence solo a los 90 días.
 - `localStorage` lo puede leer cualquier script de la página. Por eso:
   - nada de `dangerouslySetInnerHTML` con datos de la API. El único uso son los trazos fijos de `Icono.tsx`;
   - cuando la app tenga dominio propio, conviene agregar una Content-Security-Policy.

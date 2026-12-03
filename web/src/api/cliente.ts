@@ -59,10 +59,21 @@ type Metodo = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export async function pedir<T>(
     ruta: string,
-    { metodo = 'GET', cuerpo, senal }: { metodo?: Metodo; cuerpo?: unknown; senal?: AbortSignal } = {},
+    {
+        metodo = 'GET',
+        cuerpo,
+        senal,
+        conToken,
+    }: {
+        metodo?: Metodo;
+        cuerpo?: unknown;
+        senal?: AbortSignal;
+        /** Un token que ya no está guardado (al cerrar sesión se borra antes de avisar al servidor). */
+        conToken?: string;
+    } = {},
 ): Promise<T> {
     const cabeceras: Record<string, string> = { Accept: 'application/json' };
-    const guardado = almacen.leer();
+    const guardado = conToken ?? almacen.leer();
     if (guardado) cabeceras.Authorization = `Bearer ${guardado}`;
     if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
 
@@ -84,7 +95,7 @@ export async function pedir<T>(
     const datos = await respuesta.json().catch(() => null);
 
     if (!respuesta.ok) {
-        if (respuesta.status === 401 && guardado) {
+        if (respuesta.status === 401 && guardado && conToken === undefined) {
             almacen.borrar();
             alExpirar.forEach((funcion) => funcion());
         }

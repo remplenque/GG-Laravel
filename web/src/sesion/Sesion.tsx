@@ -57,8 +57,11 @@ export function ProveedorSesion({ children }: { children: ReactNode }) {
             entrar: async (email, password) => setUsuario(await api.entrar(email, password)),
             registrarse: async (datos) => setUsuario(await api.registrarse(datos)),
             salir: async () => {
-                await api.salir().catch(() => undefined);
+                // api.salir() borra el token antes de su primer await, así
+                // que la pantalla cambia sin esperar la respuesta del servidor.
+                const anular = api.salir();
                 cerrar();
+                await anular;
             },
         }),
         [usuario, cargando, cerrar],

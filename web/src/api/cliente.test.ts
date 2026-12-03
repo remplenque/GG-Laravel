@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { simularFetch } from '../pruebas/respuestas';
 import { ErrorApi, pedir, token } from './cliente';
+import { api } from './endpoints';
 
 describe('cliente de la API', () => {
     it('manda el token guardado y pide JSON', async () => {
@@ -47,5 +48,30 @@ describe('cliente de la API', () => {
         simularFetch({ estado: 204 });
 
         await expect(pedir('/rutinas/1', { metodo: 'DELETE' })).resolves.toBeUndefined();
+    });
+
+    it('al salir borra el token sin esperar al servidor y lo anula con el valor que tenía', async () => {
+        token.guardar('1|gogym_abc');
+        let responder: (r: Response) => void = () => {};
+        const fetch = vi.fn(() => new Promise<Response>((ok) => (responder = ok)));
+        vi.stubGlobal('fetch', fetch);
+
+        const salida = api.salir();
+
+        expect(token.leer()).toBeNull();
+        const [url, opciones] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+        expect(url).toBe('/api/v1/auth/logout');
+        expect(opciones.headers).toMatchObject({ Authorization: 'Bearer 1|gogym_abc' });
+
+        responder(new Response(null, { status: 204 }));
+        await expect(salida).resolves.toBeUndefined();
+    });
+
+    it('si el servidor no responde, salir igual termina', async () => {
+        token.guardar('1|gogym_abc');
+        vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+        await expect(api.salir()).resolves.toBeUndefined();
+        expect(token.leer()).toBeNull();
     });
 });

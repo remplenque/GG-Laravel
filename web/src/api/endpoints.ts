@@ -43,11 +43,16 @@ export const api = {
         return sesion.usuario;
     },
 
+    /**
+     * Borra el token al tiro (la app sale aunque no haya red o el servidor
+     * tarde) y después lo anula en el servidor. Si eso falla, el token vence
+     * solo a los 90 días.
+     */
     async salir(): Promise<void> {
-        try {
-            await pedir<void>('/auth/logout', { metodo: 'POST' });
-        } finally {
-            token.borrar();
+        const anterior = token.leer();
+        token.borrar();
+        if (anterior) {
+            await pedir<void>('/auth/logout', { metodo: 'POST', conToken: anterior }).catch(() => undefined);
         }
     },
 

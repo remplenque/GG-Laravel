@@ -10,6 +10,12 @@
 /.phpunit.cache
 /tests
 /Documentación
+# La app en React se despliega aparte (proyecto de Vercel con raíz web/).
+/web
+/docs
+# Prototipos de la rama exp/laravel-rust: al cambiar de rama quedan en disco
+# (target/, node_modules/, .env) y no deben subirse.
+/experimentos
 /database/*.sqlite*
 /storage/logs/*
 /storage/framework/cache/data/*

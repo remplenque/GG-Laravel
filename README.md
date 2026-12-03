@@ -122,7 +122,11 @@ app/
 routes/
 ├── web.php                         # Las páginas (Blade)
 └── api.php                         # API REST /api/v1
-docs/API.md                         # Rutas, formato y autenticación de la API
+docs/
+├── API.md                          # Rutas, formato y autenticación de la API
+├── FRONTEND.md                     # La app en React: stack, correrla, deploy y qué falta
+└── PLAY_STORE.md                   # Plan para publicar en Google Play (TWA → React Native)
+web/                                # Frontend en React + TypeScript (consume /api/v1)
 config/gogym.php                    # Ajustes de la app (imágenes, MET, biblioteca, rutina con IA, wger, cuenta demo)
 database/
 ├── data/ejercicios.json            # Catálogo RepDB (601 ejercicios, ya traducido al español)
@@ -148,6 +152,24 @@ Además de las páginas, Laravel expone una API REST en `/api/v1` para la app we
 - **Lógica:** la misma de la web, porque las dos usan `app/Support`.
 
 Todo está en [docs/API.md](docs/API.md). Los tests están en `tests/Feature/Api/`.
+
+## App en React (web/)
+
+`web/` es el nuevo frontend, en React + TypeScript + Vite, y solo consume la API REST.
+
+- **Ya tiene:** entrar, Inicio, Rutinas y Biblioteca.
+- **Mientras tanto:** la app Blade sigue en producción hasta que React tenga todas las pantallas.
+
+Cómo correrlo, desplegarlo y qué falta: [docs/FRONTEND.md](docs/FRONTEND.md).
+
+## Google Play
+
+El plan para publicar en Google Play está en [docs/PLAY_STORE.md](docs/PLAY_STORE.md). Tiene dos fases:
+
+1. Una TWA con la PWA actual.
+2. La app en React Native (Expo), que consume `/api/v1`.
+
+También lista los requisitos, los formularios y un calendario.
 
 ## Rutina con IA
 

@@ -15,6 +15,10 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+/* La app en React (web/) tiene su propio Tailwind: sus clases no van aquí. */
+@source not '../../web';
+/* Ni los prototipos de experimentos/ (rama exp/laravel-rust), que pueden quedar en disco. */
+@source not '../../experimentos';
 
 /* Paleta de Go Gym (Unidades 1 y 2): fondo oscuro y azul de marca. Lo nuevo
    de la IA va en violeta. */

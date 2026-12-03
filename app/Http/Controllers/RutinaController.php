@@ -7,14 +7,13 @@ use App\Http\Requests\GuardarRutinaRequest;
 use App\Models\Ejercicio;
 use App\Models\Rutina;
 use App\Models\RutinaEjercicio;
+use App\Support\EdicionRutina;
 use App\Support\PropuestaRutina;
 use App\Support\Wger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Throwable;
 
@@ -161,24 +160,8 @@ class RutinaController extends Controller
      */
     private function armarPropuesta(array $preferencias, PropuestaRutina $propuestas, int $variante = 0): RedirectResponse
     {
-        $permitidos = $propuestas->permitidos($preferencias);
-
         try {
-            $propuesta = null;
-            for ($intento = 0; $intento < 2; $intento++) {
-                try {
-                    $propuesta = $propuestas->validar(
-                        $propuestas->generar($preferencias, $permitidos, $variante + $intento),
-                        $permitidos,
-                        (int) $preferencias['dias'],
-                    );
-                    break;
-                } catch (ValidationException $error) {
-                    if ($intento === 1) {
-                        throw $error;
-                    }
-                }
-            }
+            $propuesta = $propuestas->armar($preferencias, $variante);
         } catch (Throwable $error) {
             report($error);
 
@@ -210,65 +193,28 @@ class RutinaController extends Controller
      * a la rotación de Rutina::siguiente(): Inicio, Perfil y Registrar las
      * toman sin cambiar nada.
      */
-    public function guardar(Request $request): RedirectResponse
+    public function guardar(Request $request, EdicionRutina $edicion): RedirectResponse
     {
         $datos = $request->session()->get(self::SESION);
         if ($datos === null) {
             return redirect()->route('rutinas.generar');
         }
 
-        $user = $request->user();
-        $preferencias = $datos['preferencias'];
-        $dias = $datos['propuesta']['dias'];
-
-        // DB::transaction: o se guarda todo, o nada. Si algo falla a mitad de
-        // camino (p. ej. en el tercer día), se deshacen también los dos
-        // primeros y no queda una rutina a medias.
-        DB::transaction(function () use ($request, $user, $preferencias, $dias) {
-            // "Reemplazar mis rutinas actuales": borra las anteriores. El
-            // historial no se pierde: entrenamientos.rutina_id es
-            // nullOnDelete, así que esas sesiones quedan como "libres".
-            if ($request->boolean('reemplazar')) {
-                $user->rutinas()->delete();
-            }
-
-            foreach ($dias as $dia) {
-                // create() desde la relación llena user_id solo.
-                $rutina = $user->rutinas()->create([
-                    'nombre' => $dia['nombre'],
-                    'categoria' => 'Fuerza',
-                    'nivel' => $preferencias['nivel'],
-                    'minutos' => $preferencias['minutos'],
-                ]);
-
-                // createMany() inserta todos los ejercicios del día de una
-                // vez, con rutina_id puesto. El RPE va en "carga" ("RPE 7"):
-                // RutinaEjercicio::resumen ya lo muestra como "4 × 8 · RPE 7".
-                $rutina->ejercicios()->createMany(collect($dia['ejercicios'])->map(fn (array $item, int $orden) => [
-                    'ejercicio_id' => $item['ejercicio_id'],
-                    'orden' => $orden,
-                    'series' => $item['series'],
-                    'repeticiones' => $item['repeticiones'],
-                    'carga' => 'RPE '.$item['rpe'],
-                    'descanso_seg' => $item['descanso_seg'],
-                    'nota' => $item['nota'] ?? null,
-                ])->all());
-            }
-        });
+        $cantidad = $edicion->guardarPropuesta(
+            $request->user(),
+            $datos['preferencias'],
+            $datos['propuesta']['dias'],
+            $request->boolean('reemplazar'),
+        );
 
         // Ya se guardó: se borra de la sesión para no guardarla dos veces.
         $request->session()->forget(self::SESION);
-
-        $cantidad = count($dias);
 
         return redirect()->route('rutinas.index')
             ->with('estado', "Guardamos {$cantidad} ".($cantidad === 1 ? 'rutina' : 'rutinas').' en tu rotación.');
     }
 
     // ===================== Editor: crear y editar =====================
-
-    /** Valores con que entra un ejercicio nuevo; después se ajustan en el editor. */
-    private const PREDETERMINADO = ['series' => 3, 'repeticiones' => 10, 'descanso_seg' => 90, 'carga' => '', 'nota' => ''];
 
     /**
      * GET /rutinas/nueva (rutinas.nueva): el editor vacío, para armar una
@@ -284,23 +230,9 @@ class RutinaController extends Controller
      * POST /rutinas (rutinas.crear): guarda la rutina nueva. Entra al final
      * de la rotación (las rutinas rotan en el orden en que se crearon).
      */
-    public function crear(GuardarRutinaRequest $request, Wger $wger): RedirectResponse
+    public function crear(GuardarRutinaRequest $request, EdicionRutina $edicion): RedirectResponse
     {
-        $datos = $request->validated();
-        $filas = $this->copiarDeWger($this->enOrden($datos), $wger);
-
-        $rutina = DB::transaction(function () use ($request, $datos, $filas) {
-            $rutina = $request->user()->rutinas()->create(['nombre' => $datos['nombre']]);
-            $this->sincronizar($rutina, $filas);
-
-            // La categoría (y con ella el ícono de la portada) es la que más
-            // se repite entre sus ejercicios: "Fuerza" o "Cardio".
-            $rutina->update([
-                'categoria' => $rutina->ejercicios->pluck('ejercicio.categoria')->filter()->countBy()->sortDesc()->keys()->first() ?? '',
-            ]);
-
-            return $rutina;
-        });
+        $rutina = $edicion->crear($request->user(), $request->validated());
 
         return redirect()->route('rutinas.show', $rutina)
             ->with('estado', "Creamos {$rutina->nombre}. Ya está en tu rotación.");
@@ -322,18 +254,12 @@ class RutinaController extends Controller
      * PUT /rutinas/{rutina} (rutinas.actualizar): guarda la edición.
      *
      * GuardarRutinaRequest ya revisó que sea el dueño y que los números estén
-     * en rango. sincronizar() deja la rutina igual a la lista que llegó:
+     * en rango. EdicionRutina deja la rutina igual a la lista que llegó:
      * actualiza, reordena, agrega y quita.
      */
-    public function actualizar(GuardarRutinaRequest $request, Rutina $rutina, Wger $wger): RedirectResponse
+    public function actualizar(GuardarRutinaRequest $request, Rutina $rutina, EdicionRutina $edicion): RedirectResponse
     {
-        $datos = $request->validated();
-        $filas = $this->copiarDeWger($this->enOrden($datos), $wger);
-
-        DB::transaction(function () use ($rutina, $datos, $filas) {
-            $rutina->update(['nombre' => $datos['nombre']]);
-            $this->sincronizar($rutina, $filas);
-        });
+        $edicion->actualizar($rutina, $request->validated());
 
         return redirect()->route('rutinas.show', $rutina)->with('estado', 'Guardamos los cambios de la rutina.');
     }
@@ -399,7 +325,7 @@ class RutinaController extends Controller
                 default => null,
             };
 
-            return $ficha ? [[...$ficha, ...self::PREDETERMINADO, 'errores' => []]] : [];
+            return $ficha ? [[...$ficha, ...EdicionRutina::PREDETERMINADO, 'errores' => []]] : [];
         }
 
         $errores = $request->session()->get('errors')?->getBag('default');
@@ -463,88 +389,6 @@ class RutinaController extends Controller
     }
 
     /**
-     * Los ejercicios validados en el orden del formulario (ejercicios[0],
-     * ejercicios[1]…). Hace falta ordenarlos: validated() arma la lista regla
-     * por regla, así que las filas de wger (wger_id) quedarían después de las
-     * de la biblioteca (ejercicio_id) aunque estuvieran antes en la rutina.
-     */
-    private function enOrden(array $datos): array
-    {
-        $filas = $datos['ejercicios'] ?? [];
-        ksort($filas);
-
-        return $filas;
-    }
-
-    /**
-     * Copia a la tabla `ejercicios` los de wger que vienen en la lista
-     * (Wger::importar) y les pone su ejercicio_id ("wger-123"). Va ANTES de
-     * la transacción: son llamadas a internet y no conviene tener la base de
-     * datos esperando. Si uno ya no existe en wger, vuelve al editor con el
-     * error en esa fila.
-     */
-    private function copiarDeWger(array $filas, Wger $wger): array
-    {
-        foreach ($filas as $i => $fila) {
-            if (! empty($fila['id']) || ! empty($fila['ejercicio_id']) || empty($fila['wger_id'])) {
-                continue;
-            }
-
-            $ejercicio = $wger->importar((int) $fila['wger_id']);
-            if ($ejercicio === null) {
-                throw ValidationException::withMessages([
-                    "ejercicios.{$i}.wger_id" => 'No encontramos este ejercicio en wger. Quítalo y elige otro.',
-                ]);
-            }
-            $filas[$i]['ejercicio_id'] = $ejercicio->id;
-        }
-
-        return $filas;
-    }
-
-    /**
-     * Deja los ejercicios de la rutina iguales a la lista: el orden de la
-     * lista es el de la rutina, las filas con id se actualizan, las nuevas se
-     * crean y las que estaban y no vinieron se borran.
-     *
-     * Solo se buscan ids entre los ejercicios de ESTA rutina: si mandaran el
-     * id de una fila de otra rutina, no se encuentra y se ignora.
-     */
-    private function sincronizar(Rutina $rutina, array $filas): void
-    {
-        $guardadas = $rutina->ejercicios()->get()->keyBy('id');
-        $conservar = [];
-
-        foreach (array_values($filas) as $orden => $fila) {
-            $valores = [
-                'orden' => $orden,
-                'series' => $fila['series'],
-                'repeticiones' => $fila['repeticiones'],
-                'descanso_seg' => $fila['descanso_seg'],
-                'carga' => trim((string) ($fila['carga'] ?? '')),
-                'nota' => filled($fila['nota'] ?? null) ? trim($fila['nota']) : null,
-            ];
-
-            if (! empty($fila['id'])) {
-                $item = $guardadas->get((int) $fila['id']);
-                if ($item !== null) {
-                    $item->update($valores);
-                    $conservar[] = $item->id;
-                }
-            } else {
-                $conservar[] = $rutina->ejercicios()->create(['ejercicio_id' => $fila['ejercicio_id']] + $valores)->id;
-            }
-        }
-
-        // whereNotIn con la lista vacía borra todos: se quitaron todos.
-        $rutina->ejercicios()->whereNotIn('id', $conservar)->delete();
-
-        // Los minutos se recalculan con lo que quedó (Rutina::estimarMinutos).
-        $rutina->load('ejercicios.ejercicio');
-        $rutina->update(['minutos' => $rutina->estimarMinutos()]);
-    }
-
-    /**
      * DELETE /rutinas/{rutina} (rutinas.eliminar): borra la rutina y sus
      * ejercicios (cascadeOnDelete en rutina_ejercicios). Los entrenamientos
      * que salieron de ella se conservan como sesiones libres (nullOnDelete).
@@ -562,9 +406,9 @@ class RutinaController extends Controller
      * POST /ejercicios/{ejercicio}/agregar (ejercicios.agregar): "Agregar a
      * una rutina" desde el detalle del ejercicio (vista 06).
      */
-    public function agregarEjercicio(Request $request, Ejercicio $ejercicio): RedirectResponse
+    public function agregarEjercicio(Request $request, Ejercicio $ejercicio, EdicionRutina $edicion): RedirectResponse
     {
-        return $this->agregarAlFinal($this->rutinaElegida($request), $ejercicio);
+        return $this->agregarAlFinal($edicion, $this->rutinaElegida($request), $ejercicio);
     }
 
     /**
@@ -573,7 +417,7 @@ class RutinaController extends Controller
      * tabla `ejercicios` (Wger::importar) y lo agrega igual que uno de la
      * biblioteca.
      */
-    public function agregarWger(Request $request, int $wger, Wger $cliente): RedirectResponse
+    public function agregarWger(Request $request, int $wger, Wger $cliente, EdicionRutina $edicion): RedirectResponse
     {
         $rutina = $this->rutinaElegida($request);
 
@@ -582,7 +426,7 @@ class RutinaController extends Controller
             return back()->with('error', 'No encontramos ese ejercicio en wger. Intenta con otro.');
         }
 
-        return $this->agregarAlFinal($rutina, $ejercicio);
+        return $this->agregarAlFinal($edicion, $rutina, $ejercicio);
     }
 
     /**
@@ -600,20 +444,12 @@ class RutinaController extends Controller
     }
 
     /**
-     * Agrega el ejercicio al final de la rutina con valores generales
-     * (3 × 10, descanso 90 s), que después se ajustan en Editar.
+     * Agrega el ejercicio al final de la rutina (EdicionRutina::agregarAlFinal)
+     * y vuelve al detalle de la rutina.
      */
-    private function agregarAlFinal(Rutina $rutina, Ejercicio $ejercicio): RedirectResponse
+    private function agregarAlFinal(EdicionRutina $edicion, Rutina $rutina, Ejercicio $ejercicio): RedirectResponse
     {
-        $rutina->ejercicios()->create([
-            'ejercicio_id' => $ejercicio->id,
-            // max('orden') + 1: queda después del último. Si la rutina está
-            // vacía, max() da null y (null ?? -1) + 1 = 0.
-            'orden' => ($rutina->ejercicios()->max('orden') ?? -1) + 1,
-            ...array_intersect_key(self::PREDETERMINADO, array_flip(['series', 'repeticiones', 'descanso_seg'])),
-        ]);
-        $rutina->load('ejercicios.ejercicio');
-        $rutina->update(['minutos' => $rutina->estimarMinutos()]);
+        $edicion->agregarAlFinal($rutina, $ejercicio);
 
         return redirect()->route('rutinas.show', $rutina)
             ->with('estado', "Agregamos {$ejercicio->nombre} a {$rutina->nombre}.");

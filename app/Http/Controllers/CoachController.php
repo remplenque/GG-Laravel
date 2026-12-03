@@ -2,17 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Ai\Agents\CoachAgent;
 use App\Models\Ejercicio;
 use App\Support\Coach;
 use App\Support\ProveedoresIa;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
-use Laravel\Ai\Models\Conversation;
-use Laravel\Ai\Models\ConversationMessage;
 use Throwable;
 
 /**
@@ -136,15 +132,7 @@ class CoachController extends Controller
     {
         $id = $this->idConversacion($request);
         if ($id !== null) {
-            DB::transaction(function () use ($id, $request): void {
-                $conversacion = $this->conversacionDe($request, $id);
-                if ($conversacion === null) {
-                    return;
-                }
-
-                $conversacion->messages()->delete();
-                $conversacion->delete();
-            });
+            app(Coach::class)->borrarConversacion($request->user(), $id);
         }
 
         $request->session()->forget([self::SESION, self::CONVERSACION]);
@@ -164,37 +152,9 @@ class CoachController extends Controller
     private function mensajes(Request $request): array
     {
         $id = $this->idConversacion($request);
-        $conversacion = $id === null ? null : $this->conversacionDe($request, $id);
+        $mensajes = $id === null ? null : app(Coach::class)->mensajesDe($request->user(), $id);
 
-        if ($conversacion !== null) {
-            $ejercicioActual = null;
-            $coach = app(Coach::class);
-
-            return $conversacion->messages()
-                ->where('agent', CoachAgent::class)
-                ->oldest()
-                ->get(['role', 'content'])
-                ->map(function (ConversationMessage $mensaje) use ($coach, &$ejercicioActual): array {
-                    if ($mensaje->role === 'user') {
-                        $ejercicioActual = $coach->ejercicioMencionado($mensaje->content)?->id;
-
-                        return ['rol' => 'usuario', 'texto' => $mensaje->content, 'ejercicio_id' => null];
-                    }
-
-                    $resultado = [
-                        'rol' => 'coach',
-                        'texto' => $mensaje->content,
-                        'ejercicio_id' => $ejercicioActual,
-                    ];
-                    $ejercicioActual = null;
-
-                    return $resultado;
-                })
-                ->values()
-                ->all();
-        }
-
-        return $request->session()->get(self::SESION, []);
+        return $mensajes ?? $request->session()->get(self::SESION, []);
     }
 
     private function idConversacion(Request $request): ?string
@@ -208,30 +168,13 @@ class CoachController extends Controller
             return null;
         }
 
-        $user = $request->user();
-        $id = Conversation::query()
-            ->where('participant_type', Conversation::participantType($user))
-            ->where('participant_id', Conversation::participantKey($user))
-            ->whereHas('messages', fn ($consulta) => $consulta->where('agent', CoachAgent::class))
-            ->latest('updated_at')
-            ->value('id');
+        $id = app(Coach::class)->conversacionReciente($request->user());
 
         if (is_string($id)) {
             $request->session()->put(self::CONVERSACION, $id);
         }
 
         return $id;
-    }
-
-    private function conversacionDe(Request $request, string $id): ?Conversation
-    {
-        $user = $request->user();
-
-        return Conversation::query()
-            ->whereKey($id)
-            ->where('participant_type', Conversation::participantType($user))
-            ->where('participant_id', Conversation::participantKey($user))
-            ->first();
     }
 
     /**
